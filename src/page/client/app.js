@@ -398,11 +398,55 @@ function route() {
 window.addEventListener("hashchange", route);
 window.addEventListener("popstate", route);
 
+/* ---------- Offline: zuletzt geladener Stand pro Benutzer ---------- */
+const OFFLINE_USER = "sp-offline-user";
+const offlineKey = () => "sp-offline:" + String(me || "").toLowerCase();
+let offlineMode = false;
+const isNetErr = (e) =>
+  e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(String((e && e.message) || ""));
+function saveOffline() {
+  try {
+    // Fotos weglassen, damit der Speicher nicht überläuft
+    localStorage.setItem(
+      offlineKey(),
+      JSON.stringify({ tasks: tasks.map((t) => ({ ...t, photos: [] })), scheduleRows, grades, savedAt: Date.now() }),
+    );
+  } catch (e) {}
+}
+function restoreOffline() {
+  try {
+    const d = JSON.parse(localStorage.getItem(offlineKey()) || "null");
+    if (!d) return null;
+    tasks = d.tasks || [];
+    scheduleRows = d.scheduleRows || [];
+    grades = d.grades || [];
+    return d;
+  } catch (e) {
+    return null;
+  }
+}
+function forgetOffline() {
+  try {
+    localStorage.removeItem(offlineKey());
+    localStorage.removeItem(OFFLINE_USER);
+  } catch (e) {}
+}
 async function init() {
+  offlineMode = false;
   try {
     me = (await api("me")).name;
+    try {
+      localStorage.setItem(OFFLINE_USER, me);
+    } catch (e) {}
   } catch (e) {
     me = null;
+    // Ohne Netz mit dem zuletzt angemeldeten Benutzer weitermachen (nur lesend)
+    if (isNetErr(e)) {
+      try {
+        me = localStorage.getItem(OFFLINE_USER);
+      } catch (x) {}
+      offlineMode = !!me;
+    } else forgetOffline();
   }
   appPrefs = readAppPrefs();
   applyViewPrefs();
@@ -875,6 +919,7 @@ $("reg").onclick = () => {
   if ($("authForm").reportValidity()) auth("register");
 };
 $("out").onclick = async () => {
+  forgetOffline();
   try {
     await api("logout", "POST");
   } catch (e) {}
@@ -901,6 +946,7 @@ $("deleteAccount").onclick = async () => {
   button.textContent = "Account wird gelöscht …";
   try {
     await api("account", "DELETE");
+    forgetOffline();
     me = null;
     $("un").value = "";
     $("pw").value = "";
@@ -1494,9 +1540,27 @@ async function load() {
     fr = await api("friends");
     share = (await api("settings")).share;
   } catch (e) {
-    alert(e.message);
+    const saved = isNetErr(e) && restoreOffline();
+    if (!saved) {
+      alert(e.message);
+      return;
+    }
+    offlineMode = true;
+    draw();
+    drawGrades();
+    drawScheduleGrid("scheduleGrid", scheduleRows, "");
+    drawCalendar();
+    drawSettings();
+    (window.spToast || alert)(
+      "Offline: Du siehst den Stand vom " +
+        new Date(saved.savedAt).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) +
+        ". Änderungen sind erst wieder mit Internet möglich.",
+      "warn",
+      { duration: 9000 },
+    );
     return;
   }
+  offlineMode = false;
   try {
     grades = await api("grades");
     drawGrades();
@@ -1504,6 +1568,7 @@ async function load() {
     grades = [];
     console.error(e);
   }
+  saveOffline();
   try {
     const cs = await api("classes");
     const ds = await Promise.all(cs.map((c) => api("classes/" + c.id)));

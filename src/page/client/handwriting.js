@@ -1539,22 +1539,31 @@
     const r = pad.getBoundingClientRect();
     return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)];
   };
+  // Nur ein Zeiger zeichnet. Sobald ein Stift (z. B. Apple Pencil) benutzt wurde,
+  // werden Fingerberührungen ignoriert – so stört die aufliegende Hand nicht.
+  let activeId = null,
+    penSeen = false;
   pad.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "pen") penSeen = true;
+    if ((penSeen && e.pointerType === "touch") || activeId !== null) return;
     e.preventDefault();
+    activeId = e.pointerId;
     pad.setPointerCapture(e.pointerId);
     active = [ppos(e)];
     strokes.push(active);
     redrawPad();
   });
   pad.addEventListener("pointermove", (e) => {
-    if (!active) return;
+    if (!active || e.pointerId !== activeId) return;
     const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     ev.forEach((x) => active.push(ppos(x)));
     redrawPad();
   });
   ["pointerup", "pointercancel", "pointerleave"].forEach((t) =>
-    pad.addEventListener(t, () => {
+    pad.addEventListener(t, (e) => {
+      if (e.pointerId !== activeId) return;
       active = null;
+      activeId = null;
     }),
   );
   $("hwUndo").onclick = () => {

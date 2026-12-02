@@ -58,8 +58,51 @@ const PWA_MANIFEST = {
     { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
   ],
 };
-const PWA_SW =
-  'const CACHE="schule-shell-v2";\nself.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.add("/")).then(()=>self.skipWaiting())));\nself.addEventListener("activate",event=>event.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("schule-shell-")&&key!==CACHE).map(key=>caches.delete(key))))])));\nself.addEventListener("fetch",event=>{const req=event.request,url=new URL(req.url);if(req.method!=="GET"||url.origin!==self.location.origin||url.pathname.startsWith("/api/"))return;if(req.mode==="navigate")event.respondWith(fetch(req).then(response=>{if(response.ok)event.waitUntil(caches.open(CACHE).then(cache=>cache.put("/",response.clone())));return response}).catch(()=>caches.match("/")))});\n';
+// Service Worker: Startseite (netzwerk-zuerst, offline aus dem Cache), Schriften und Symbole (cache-zuerst).
+// API-Daten werden hier bewusst NICHT zwischengespeichert (geteilte Geräte); die App merkt sich
+// den zuletzt geladenen Stand selbst pro Benutzer.
+const PWA_SW = `const CACHE = "schule-shell-v3";
+const STATIC = /^\\/(fonts\\/|icons\\/|manifest\\.webmanifest$)/;
+self.addEventListener("install", (event) =>
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(["/", "/fonts/inter.css", "/fonts/Inter-opsz-wght.woff"]).catch(() => cache.add("/"))).then(() => self.skipWaiting())),
+);
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    Promise.all([
+      self.clients.claim(),
+      caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("schule-shell-") && k !== CACHE).map((k) => caches.delete(k)))),
+    ]),
+  ),
+);
+self.addEventListener("fetch", (event) => {
+  const req = event.request,
+    url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) event.waitUntil(caches.open(CACHE).then((c) => c.put("/", res.clone())));
+          return res;
+        })
+        .catch(() => caches.match("/")),
+    );
+    return;
+  }
+  if (STATIC.test(url.pathname)) {
+    event.respondWith(
+      caches.match(req).then(
+        (hit) =>
+          hit ||
+          fetch(req).then((res) => {
+            if (res.ok && res.type === "basic") event.waitUntil(caches.open(CACHE).then((c) => c.put(req, res.clone())));
+            return res;
+          }),
+      ),
+    );
+  }
+});
+`;
 const PWA_ICON_192 =
   "iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAC6klEQVR42u3dMU4bQRiGYRvNASgpOERaLpGWKyClhpKCMtRIvgJtLkHLkeiQEjmwXnu98/3zPBfIz8y74911JG8vr682MNeFJUBACAgBISAQEAJCQAgIBISAEBACAgEhIASEgEBACAgBISAEBAJCQAgIAYGAEBACQkAgIASEgBAQCAgBISAEhIBAQAgIASEgEBACQkAICASEgBAQAgIBcUJtxX/77vW5n4XY3d6PM/wJbVf51eauVv/QnYgePj6gbld/yk5ED1/hHihiA/43Z/TwbqIZ/iks5QreO2308E4ghj+Bsq7gf2aOHt4JhBMIAS3k4cdPexC9gK3DJfj9/kcZKddb63+ZRu6p/xO6JS5i1aQSP9BbjYVeKKlFH4Zr3P+1qtdub6dU1ceFtilq9RupQR4w22YMSx9Rw76PaJtRHZOU11efvIlGQAgIASEgEBACQkAICPICunn8lbua0cPP0xK34e3pJbehnocvEtCRm9T5DhUrrLuAvl2+bzdgxR06fvi4wvJOoK+Xr/O7kJMU5gSyQ3XmH+4xPv0etrf5vQdCQAgIASEgEBACQkBz+TY+SyuwDV29W4sevkhAgguaP+/b+J4/NWZsbfqnXvwJFB1cgfl9mWp+ASEgBISAQEAICAEhIBAQAkJACAgEhIAQEAICASEgBESylf9T/d7fePNzbgct19ABTVymMZOK+HXzlruUlaqKaCU4oGIHVW4upQKKOKgqtVI/oNUPqvK5jBjQQgfVgK3s5T3QnCDUIyAEhIAQEAJa3u72Pm5pEmc+//BOIEICyrqgHT8TNdfQxJ24e322ICt/hKVc1nvnjB5+OdvL66vz/5HdXs1TVj96+CIBdbgTh65+9PBFAsI9EAICASEgBISAQEAICAEhIBAQAkJACAgEhIAQEAICASEgBISAEBAICAEhIAQEAkJACAgBgYAQEAJCQCAgBISAEBACAgEhIASEgEBACAgBISAQEAJCQAgI/vIBzhvYDy5IdcMAAAAASUVORK5CYII=";
 const PWA_ICON_512 =

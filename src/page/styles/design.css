@@ -1455,6 +1455,9 @@ dialog.focus-dialog {
   background: #fff;
 }
 #hwPad {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   display: block;
   width: 100%;
   height: auto;
@@ -1513,12 +1516,25 @@ dialog.focus-dialog {
   .hw-layout {
     grid-template-columns: 1fr;
   }
+  /* schmal (z. B. iPad hochkant): Textfeld, dann Vorschau, dann die übrigen Einstellungen */
+  .hw-controls {
+    display: contents;
+  }
+  .hw-controls > .hw-panel:first-child {
+    order: 1;
+  }
   .hw-preview {
     position: static;
-    order: -1;
+    order: 2;
+  }
+  .hw-controls > .hw-panel:not(:first-child) {
+    order: 3;
   }
   .hw-stage {
-    min-height: 300px;
+    min-height: 260px;
+  }
+  .hw-stage canvas.hw-page {
+    max-width: min(640px, 52vh);
   }
 }
 @media (max-width: 820px) {
