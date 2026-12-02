@@ -2018,6 +2018,7 @@ const DEFAULT_APP_PREFS = {
   lessonReminder: true,
   lessonLead: 10,
   homeworkReminder: true,
+  studyReminder: true,
 };
 let appPrefs = { ...DEFAULT_APP_PREFS },
   sentReminderMemory = new Set();
@@ -2036,6 +2037,7 @@ function readAppPrefs() {
       lessonReminder: p.lessonReminder !== false,
       lessonLead: [5, 10, 15, 30].includes(Number(p.lessonLead)) ? Number(p.lessonLead) : 10,
       homeworkReminder: p.homeworkReminder !== false,
+      studyReminder: p.studyReminder !== false,
     };
   } catch (e) {
     return { ...DEFAULT_APP_PREFS };
@@ -2066,6 +2068,7 @@ function syncPreferenceControls() {
   $("lessonReminder").checked = appPrefs.lessonReminder;
   $("lessonLead").value = String(appPrefs.lessonLead);
   $("homeworkReminder").checked = appPrefs.homeworkReminder;
+  if ($("studyReminder")) $("studyReminder").checked = appPrefs.studyReminder;
   $("reminderOptions").disabled = !appPrefs.reminders;
   let status = "Erinnerungen sind ausgeschaltet.";
   if (!("Notification" in window)) status = "Dieser Browser unterstützt keine System-Benachrichtigungen.";
@@ -2196,6 +2199,12 @@ function bindPreferenceControls() {
     saveAppPrefs();
     checkReminders();
   };
+  if ($("studyReminder"))
+    $("studyReminder").onchange = () => {
+      appPrefs.studyReminder = $("studyReminder").checked;
+      saveAppPrefs();
+      checkReminders();
+    };
   $("remindersEnabled").onchange = async () => {
     const box = $("remindersEnabled");
     if (!box.checked) {
@@ -2288,6 +2297,24 @@ function checkReminders() {
       const id = "homework:" + task.id + ":" + task.due;
       if (!reminderAlreadySent(id, dayKey)) sendReminder("Morgen fällig: " + task.subj, task.task, id);
     }
+  }
+  // Lernplan am Nachmittag: fällige Vokabeln und Klassenarbeiten der nächsten 3 Tage
+  if (appPrefs.studyReminder && now.getHours() >= 17 && !reminderAlreadySent("study", dayKey)) {
+    const due = (Array.isArray(sp2Cards) ? sp2Cards : []).filter((c) => (c.due || dayKey) <= dayKey).length;
+    const soon = (Array.isArray(sp2Exams) ? sp2Exams : []).filter((x) => {
+      const d = days(x.date || "");
+      return d >= 0 && d <= 3;
+    });
+    const parts = [];
+    if (due) parts.push(due + " Vokabel" + (due === 1 ? "" : "n") + " zum Wiederholen");
+    soon.forEach((x) =>
+      parts.push(
+        (x.subject || "Arbeit") +
+          " " +
+          (days(x.date) === 0 ? "heute" : days(x.date) === 1 ? "morgen" : "in " + days(x.date) + " Tagen"),
+      ),
+    );
+    if (parts.length) sendReminder("Dein Lernplan für heute", parts.join(" · "), "study");
   }
 }
 function syncLocalSettings() {
@@ -4838,6 +4865,20 @@ function spvShowQuestion() {
     ? "Übersetze ins Deutsche / in die Zielsprache"
     : "Was bedeutet diese Vokabel?";
   $("spvQuestion").textContent = q;
+  // Vorlesen in der passenden Sprache (Fremdsprache aus Ordner- bzw. Fachnamen)
+  const qLang = reverse ? "de-DE" : spvLangFor(c),
+    speak = el("button", "spv-speak", "🔊");
+  speak.type = "button";
+  speak.title = speak.ariaLabel = "Vorlesen";
+  speak.onclick = () => spvSpeak(q, qLang);
+  if ("speechSynthesis" in window) $("spvQuestion").append(" ", speak);
+  // „Gemischt“ wechselt die Abfrageart pro Vokabel; „Fehler wiederholen“ fragt per Tippen ab
+  const shown =
+    spvMode === "mixed"
+      ? ["cards", "multiple", "type"][Math.floor(Math.random() * 3)]
+      : spvMode === "errors"
+        ? "type"
+        : spvMode;
   const hint = $("spvSessionHint");
   if (hint) {
     hint.textContent = $("spvExampleHint")?.checked && c.example ? " " + c.example : "";
@@ -4847,7 +4888,7 @@ function spvShowQuestion() {
   $("spvGrade").hidden = true;
   $("spvAnswerArea").replaceChildren();
   spvAwaitGrade = false;
-  if (spvMode === "cards") {
+  if (shown === "cards") {
     const b = document.createElement("button");
     b.className = "btn";
     b.textContent = "Antwort zeigen";
@@ -4857,18 +4898,17 @@ function spvShowQuestion() {
       spvAwaitGrade = true;
     };
     $("spvAnswerArea").append(b);
-  } else if (spvMode === "listen") {
-    if (window.speechSynthesis) {
-      speechSynthesis.cancel();
-      speechSynthesis.speak(new SpeechSynthesisUtterance(q));
-    }
+  } else if (shown === "listen") {
+    // Vokabel wird nur vorgelesen, nicht angezeigt
+    $("spvQuestion").textContent = "🎧 Hör genau hin …";
+    spvSpeak(q, qLang);
     const b = document.createElement("button");
-    b.className = "btn";
+    b.className = "btn ghost";
     b.textContent = "Noch einmal anhören";
-    b.onclick = () => speechSynthesis.speak(new SpeechSynthesisUtterance(q));
+    b.onclick = () => spvSpeak(q, qLang);
     $("spvAnswerArea").append(b);
     spvTyped(answer);
-  } else if (spvMode === "multiple") {
+  } else if (shown === "multiple") {
     const opts = [
       answer,
       ...sp2Cards
@@ -4885,6 +4925,38 @@ function spvShowQuestion() {
       $("spvAnswerArea").append(b);
     });
   } else spvTyped(answer);
+}
+const SPV_LANGS = [
+  [/engl/i, "en-GB"],
+  [/franz|französ|french/i, "fr-FR"],
+  [/span/i, "es-ES"],
+  [/ital/i, "it-IT"],
+  [/latein|latin/i, "it-IT"],
+  [/russ/i, "ru-RU"],
+  [/niederl|holländ/i, "nl-NL"],
+  [/portug/i, "pt-PT"],
+  [/türk/i, "tr-TR"],
+  [/chines/i, "zh-CN"],
+  [/japan/i, "ja-JP"],
+];
+function spvLangFor(card) {
+  const deck = (spvDecks || []).find((d) => d.id === card.deckId) || {},
+    folder = (spvFolders || []).find((f) => f.id === deck.folderId) || {};
+  const text = [folder.name, deck.name, deck.category, deck.language, card.language].filter(Boolean).join(" ");
+  const hit = SPV_LANGS.find(([re]) => re.test(text));
+  return hit ? hit[1] : "en-GB";
+}
+function spvSpeak(text, lang) {
+  if (!("speechSynthesis" in window) || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.rate = 0.9;
+  const voice = speechSynthesis
+    .getVoices()
+    .find((v) => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+  if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
 }
 function spvTyped(answer) {
   const input = document.createElement("input");

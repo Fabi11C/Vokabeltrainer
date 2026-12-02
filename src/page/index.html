@@ -252,6 +252,16 @@
             </div>
           </div>
           <div class="card grade-summary" id="gradeSummary"></div>
+          <div class="card grade-chart-card" id="gradeChartCard" hidden>
+            <div class="grade-chart-head">
+              <div>
+                <h2 id="gradeChartTitle">Notenverlauf</h2>
+                <p class="sum" id="gradeChartSub"></p>
+              </div>
+              <select id="gradeChartSubject" aria-label="Fach für den Notenverlauf"></select>
+            </div>
+            <div class="grade-chart-wrap" id="gradeChart"></div>
+          </div>
           <div class="section-bar">
             <h2>Noten</h2>
             <button type="button" class="btn" id="toggleGradeForm" aria-expanded="false" aria-controls="gradeForm">
@@ -671,6 +681,11 @@
               <label class="sw" for="homeworkReminder"
                 ><input type="checkbox" id="homeworkReminder" checked /><span
                   >Am Vortag fälliger Aufgaben erinnern (18 Uhr)</span
+                ></label
+              >
+              <label class="sw" for="studyReminder"
+                ><input type="checkbox" id="studyReminder" checked /><span
+                  >Lernplan-Erinnerung um 17 Uhr (fällige Vokabeln, Arbeiten in den nächsten 3 Tagen)</span
                 ></label
               >
             </fieldset>
@@ -1303,7 +1318,7 @@
                     <option value="cards">Karteikarten / Selbsttest</option>
                     <option value="multiple">Multiple Choice</option>
                     <option value="mixed">Gemischt</option>
-                    <option value="test">Prüfungsmodus</option>
+                    <option value="listen">Hören &amp; schreiben</option><option value="errors">Nur Fehler wiederholen</option><option value="test">Prüfungsmodus</option>
                   </select></label
                 >
               </div>
@@ -1488,6 +1503,9 @@
     </script>
     <script>
       /*@include client/calendar-export.js*/
+    </script>
+    <script>
+      /*@include client/grades-chart.js*/
     </script>
   </body>
 </html>

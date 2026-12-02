@@ -1723,3 +1723,94 @@ dialog.focus-dialog {
 #app .ics-card .btn {
   justify-self: start;
 }
+
+/* ---------- Vokabeltrainer: Vorlesen ---------- */
+.spv-speak {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 0.6em;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+/* ---------- Notenverlauf ---------- */
+#app .grade-chart-card {
+  display: block !important;
+  padding: 20px !important;
+}
+#app .grade-chart-card[hidden] {
+  display: none !important;
+}
+.grade-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.grade-chart-head h2,
+.grade-chart-head .sum {
+  margin: 0;
+}
+.grade-chart-wrap {
+  position: relative;
+}
+.gc-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.gc-axis {
+  fill: var(--muted);
+  font:
+    12px Inter,
+    system-ui,
+    sans-serif;
+}
+.gc-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.gc-label {
+  fill: var(--ink);
+  font:
+    600 12.5px Inter,
+    system-ui,
+    sans-serif;
+}
+.gc-dot {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.gc-hit {
+  fill: transparent;
+}
+.gc-pt {
+  cursor: default;
+  outline: none;
+}
+.gc-pt:hover .gc-dot,
+.gc-pt:focus .gc-dot {
+  fill: var(--accent);
+}
+.gc-tip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  max-width: 260px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 12.5px;
+  line-height: 1.4;
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
+  z-index: 2;
+}
