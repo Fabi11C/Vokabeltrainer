@@ -181,6 +181,17 @@ const normCode = (c) =>
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, "");
 
+/* ---------- Hausaufgaben: Spalte für Wiederholungen ---------- */
+const TASK_REPEATS = [0, 1, 7, 14];
+let taskColumnsReady = false;
+async function ensureTaskColumns(env) {
+  if (taskColumnsReady) return;
+  const cols = await env.DB.prepare("PRAGMA table_info(tasks)").all();
+  if (!(cols.results || []).some((c) => c.name === "repeat_days"))
+    await env.DB.prepare("ALTER TABLE tasks ADD COLUMN repeat_days INTEGER NOT NULL DEFAULT 0").run();
+  taskColumnsReady = true;
+}
+
 async function schoolPilotFetch(req, env) {
   env = Object.create(env, { DB: { value: withDdlCache(env.DB) } });
   const u = new URL(req.url),
@@ -1788,8 +1799,9 @@ async function schoolPilotFetch(req, env) {
         return J({ ok: true });
       }
     }
+    if (r === "tasks" || r.startsWith("tasks/")) await ensureTaskColumns(env);
     if (r === "tasks" && m === "GET") {
-      const x = await env.DB.prepare("SELECT id,subj,task,due,done,photos FROM tasks WHERE user_id=?")
+      const x = await env.DB.prepare("SELECT id,subj,task,due,done,photos,repeat_days FROM tasks WHERE user_id=?")
         .bind(me.id)
         .all();
       return J(
@@ -1800,6 +1812,7 @@ async function schoolPilotFetch(req, env) {
           due: t.due,
           done: !!t.done,
           photos: JSON.parse(t.photos),
+          repeat: t.repeat_days || 0,
         })),
       );
     }
@@ -1815,9 +1828,14 @@ async function schoolPilotFetch(req, env) {
       if (!subj || !task || due.length !== 10) return J({ error: "Bitte fülle Fach, Aufgabe und Datum aus." }, 400);
       const pj = JSON.stringify(ph);
       if (pj.length > 1800000) return J({ error: "Die Fotos sind zusammen zu groß." }, 413);
-      await env.DB.prepare("INSERT INTO tasks(user_id,subj,task,due,photos) VALUES(?,?,?,?,?)")
-        .bind(me.id, subj, task, due, pj)
+      const repeat = TASK_REPEATS.includes(Number(body.repeat)) ? Number(body.repeat) : 0;
+      const ins = await env.DB.prepare(
+        "INSERT INTO tasks(user_id,subj,task,due,photos,repeat_days,done) VALUES(?,?,?,?,?,?,?)",
+      )
+        .bind(me.id, subj, task, due, pj, repeat, body.done ? 1 : 0)
         .run();
+      // Wiederherstellen nach "Rückgängig": nicht erneut mit der Klasse teilen
+      if (body.restore) return J({ ok: true, id: ins.meta && ins.meta.last_row_id, shared_classes: 0 });
       await env.DB.prepare(
         "CREATE TABLE IF NOT EXISTS class_members (class_id INTEGER NOT NULL, user_id INTEGER NOT NULL, joined_at INTEGER NOT NULL DEFAULT (unixepoch()), PRIMARY KEY(class_id,user_id))",
         "CREATE TABLE IF NOT EXISTS class_admins (class_id INTEGER NOT NULL, user_id INTEGER NOT NULL, PRIMARY KEY(class_id,user_id))",
@@ -1837,10 +1855,42 @@ async function schoolPilotFetch(req, env) {
     if (r.startsWith("tasks/")) {
       const id = Number(r.slice(6));
       if (m === "PATCH") {
-        await env.DB.prepare("UPDATE tasks SET done=? WHERE id=? AND user_id=?")
-          .bind(body.done ? 1 : 0, id, me.id)
+        const cur = await env.DB.prepare("SELECT id,subj,task,due,done,repeat_days FROM tasks WHERE id=? AND user_id=?")
+          .bind(id, me.id)
+          .first();
+        if (!cur) return J({ error: "Aufgabe nicht gefunden." }, 404);
+        const next = { subj: cur.subj, task: cur.task, due: cur.due, done: cur.done, repeat: cur.repeat_days || 0 };
+        if ("subj" in body)
+          next.subj = String(body.subj || "")
+            .trim()
+            .slice(0, 30);
+        if ("task" in body)
+          next.task = String(body.task || "")
+            .trim()
+            .slice(0, 120);
+        if ("due" in body) next.due = String(body.due || "");
+        if ("repeat" in body) next.repeat = TASK_REPEATS.includes(Number(body.repeat)) ? Number(body.repeat) : 0;
+        if ("done" in body) next.done = body.done ? 1 : 0;
+        if (!next.subj || !next.task || !/^\d{4}-\d{2}-\d{2}$/.test(next.due))
+          return J({ error: "Bitte fülle Fach, Aufgabe und Datum aus." }, 400);
+        let spawned = null;
+        // Wiederkehrende Aufgabe erledigt: nächste Fälligkeit anlegen, die Wiederholung wandert mit
+        if (!cur.done && next.done && next.repeat > 0) {
+          const d = new Date(next.due + "T12:00:00Z");
+          d.setUTCDate(d.getUTCDate() + next.repeat);
+          const due = d.toISOString().slice(0, 10);
+          const ins = await env.DB.prepare(
+            "INSERT INTO tasks(user_id,subj,task,due,photos,repeat_days) VALUES(?,?,?,?,'[]',?)",
+          )
+            .bind(me.id, next.subj, next.task, due, next.repeat)
+            .run();
+          spawned = { id: ins.meta && ins.meta.last_row_id, due };
+          next.repeat = 0;
+        }
+        await env.DB.prepare("UPDATE tasks SET subj=?,task=?,due=?,done=?,repeat_days=? WHERE id=? AND user_id=?")
+          .bind(next.subj, next.task, next.due, next.done, next.repeat, id, me.id)
           .run();
-        return J({ ok: true });
+        return J({ ok: true, spawned });
       }
       if (m === "DELETE") {
         await env.DB.prepare("DELETE FROM tasks WHERE id=? AND user_id=?").bind(id, me.id).run();

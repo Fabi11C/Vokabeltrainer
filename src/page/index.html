@@ -358,6 +358,15 @@
               /><datalist id="subjectOptions"></datalist><small id="subjectHint" class="hint"></small>
             </div>
             <div><label for="due">Fällig am</label><input id="due" type="date" required /></div>
+            <div>
+              <label for="taskRepeat">Wiederholen</label
+              ><select id="taskRepeat">
+                <option value="0">Nicht wiederholen</option>
+                <option value="1">Täglich</option>
+                <option value="7">Wöchentlich</option>
+                <option value="14">Alle 2 Wochen</option>
+              </select>
+            </div>
             <div class="wide">
               <label for="task">Aufgabe</label
               ><input id="task" required maxlength="120" placeholder="Seite 54, Aufgabe 3 bis 6" />
@@ -394,6 +403,22 @@
           <div class="card calendar-day-card">
             <h2 id="calDayTitle">Termine</h2>
             <div id="calDayItems" class="dashboard-list"></div>
+          </div>
+          <div class="card ics-card" id="icsCard">
+            <h2>In den Handykalender übernehmen</h2>
+            <p class="sum">
+              Lade eine Kalenderdatei (.ics) herunter und öffne sie auf dem iPad, iPhone, Android-Handy, in Google
+              Kalender oder Outlook. Die Termine werden dabei einmalig übernommen – spätere Änderungen hier musst du
+              erneut exportieren.
+            </p>
+            <div class="ics-options">
+              <label class="sw"><input type="checkbox" id="icsTasks" checked /><span>Offene Hausaufgaben</span></label>
+              <label class="sw"><input type="checkbox" id="icsExams" checked /><span>Klassenarbeiten</span></label>
+              <label class="sw"
+                ><input type="checkbox" id="icsSchedule" /><span>Stundenplan (wöchentlich bis Schuljahresende)</span></label
+              >
+            </div>
+            <button class="btn" id="icsDownload" type="button">Kalenderdatei herunterladen</button>
           </div>
         </section>
         <section id="vS" hidden>
@@ -1450,6 +1475,9 @@
     </script>
     <script>
       /*@include client/account.js*/
+    </script>
+    <script>
+      /*@include client/calendar-export.js*/
     </script>
   </body>
 </html>

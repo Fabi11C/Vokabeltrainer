@@ -957,8 +957,10 @@ $("form").onsubmit = async (e) => {
       task: $("task").value.trim(),
       due: $("due").value,
       photos: pending,
+      repeat: Number($("taskRepeat").value) || 0,
     });
     pending = [];
+    $("taskRepeat").value = "0";
     drawPending();
     $("task").value = "";
     subjectManuallyEdited = false;
@@ -1130,8 +1132,21 @@ function draw() {
     cb.title = t.done ? "Als offen markieren" : "Als erledigt markieren";
     cb.onchange = async () => {
       try {
-        await api("tasks/" + t.id, "PATCH", { done: cb.checked });
+        const res = await api("tasks/" + t.id, "PATCH", { done: cb.checked });
         t.done = cb.checked;
+        if (res && res.spawned) {
+          tasks = await api("tasks");
+          spToastSafe(
+            "Erledigt! Nächste Wiederholung am " +
+              new Date(res.spawned.due + "T00:00").toLocaleDateString("de-DE", {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+              }) +
+              " angelegt.",
+            "ok",
+          );
+        }
         draw();
       } catch (e) {
         alert(e.message);
@@ -1143,6 +1158,7 @@ function draw() {
     const w = when(t.due),
       m = el("div", "m");
     m.append(el("span", "badge", t.subj), el("span", w.late && !t.done ? "late" : "", w.t));
+    if (t.repeat) m.append(el("span", "repeat-tag", "↻ " + REPEAT_LABEL[t.repeat]));
     mid.append(m);
     if (t.photos && t.photos.length) {
       const p = el("div", "photos");
@@ -1157,19 +1173,108 @@ function draw() {
     }
     const d = el("button", "del", "Löschen");
     d.onclick = async () => {
-      if (!confirm("Möchtest du diese Hausaufgabe wirklich löschen?")) return;
       try {
         await api("tasks/" + t.id, "DELETE");
         tasks = tasks.filter((x) => x.id !== t.id);
         draw();
+        spToastSafe("„" + t.task + "“ gelöscht.", "info", {
+          duration: 8000,
+          action: {
+            label: "Rückgängig",
+            run: async () => {
+              try {
+                await api("tasks", "POST", {
+                  subj: t.subj,
+                  task: t.task,
+                  due: t.due,
+                  photos: t.photos || [],
+                  repeat: t.repeat || 0,
+                  done: t.done,
+                  restore: true,
+                });
+                tasks = await api("tasks");
+                draw();
+              } catch (e) {
+                alert("Wiederherstellen fehlgeschlagen: " + e.message);
+              }
+            },
+          },
+        });
       } catch (e) {
         alert(e.message);
       }
     };
-    li.append(cb, mid, d);
+    const edit = el("button", "edit-btn", "Bearbeiten");
+    edit.type = "button";
+    edit.onclick = () => editTask(li, t);
+    const acts = el("div", "task-actions");
+    acts.append(edit, d);
+    li.append(cb, mid, acts);
     list.append(li);
   });
   drawDailyDashboard();
+}
+
+const REPEAT_LABEL = { 1: "täglich", 7: "wöchentlich", 14: "alle 2 Wochen" };
+const spToastSafe = (m, t, o) => (window.spToast ? window.spToast(m, t, o) : alert(m));
+// Hausaufgabe direkt in der Liste bearbeiten
+function editTask(li, t) {
+  const form = el("form", "task-edit");
+  const row = (label, input) => {
+    const w = el("label", "", label);
+    w.append(input);
+    return w;
+  };
+  const subj = el("input");
+  subj.value = t.subj;
+  subj.maxLength = 30;
+  subj.required = true;
+  subj.setAttribute("list", "subjectOptions");
+  const task = el("input");
+  task.value = t.task;
+  task.maxLength = 120;
+  task.required = true;
+  const due = el("input");
+  due.type = "date";
+  due.value = t.due;
+  due.required = true;
+  const rep = el("select");
+  [
+    ["0", "Nicht wiederholen"],
+    ["1", "Täglich"],
+    ["7", "Wöchentlich"],
+    ["14", "Alle 2 Wochen"],
+  ].forEach(([v, l]) => rep.append(new Option(l, v)));
+  rep.value = String(t.repeat || 0);
+  const save = el("button", "btn", "Speichern");
+  save.type = "submit";
+  const cancel = el("button", "btn ghost", "Abbrechen");
+  cancel.type = "button";
+  cancel.onclick = () => draw();
+  const btns = el("div", "task-edit-actions");
+  btns.append(save, cancel);
+  form.append(row("Fach", subj), row("Fällig am", due), row("Aufgabe", task), row("Wiederholen", rep), btns);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    save.disabled = true;
+    try {
+      await api("tasks/" + t.id, "PATCH", {
+        subj: subj.value.trim(),
+        task: task.value.trim(),
+        due: due.value,
+        repeat: Number(rep.value),
+      });
+      Object.assign(t, { subj: subj.value.trim(), task: task.value.trim(), due: due.value, repeat: Number(rep.value) });
+      draw();
+      spToastSafe("Aufgabe gespeichert.", "ok");
+    } catch (err) {
+      alert(err.message);
+      save.disabled = false;
+    }
+  };
+  li.replaceChildren(form);
+  li.classList.add("editing");
+  task.focus();
 }
 
 let fr = { friends: [], incoming: [], outgoing: [] },

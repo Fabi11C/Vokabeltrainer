@@ -30,12 +30,22 @@
   toastRoot.setAttribute("role", "status");
   toastRoot.setAttribute("aria-live", "polite");
   document.body.append(toastRoot);
-  function toast(msg, type) {
+  // opts.action = { label, run } zeigt einen Knopf (z. B. „Rückgängig“)
+  function toast(msg, type, opts = {}) {
     msg = String(msg ?? "");
     if (!msg) return;
     if (!type) type = /fehl|fehler|nicht |ungültig|zu groß|bitte/i.test(msg) ? "warn" : "info";
     const t = h("div", "toast toast-" + type);
     t.append(h("span", "toast-dot"), h("span", "toast-msg", msg));
+    if (opts.action) {
+      const a = h("button", "toast-action", opts.action.label);
+      a.type = "button";
+      a.onclick = () => {
+        close();
+        opts.action.run();
+      };
+      t.append(a);
+    }
     const x = h("button", "toast-x", "×");
     x.type = "button";
     x.setAttribute("aria-label", "Hinweis schließen");
@@ -47,7 +57,7 @@
       t.classList.remove("in");
       setTimeout(() => t.remove(), 220);
     };
-    setTimeout(close, Math.min(9000, 3200 + msg.length * 45));
+    setTimeout(close, opts.duration || Math.min(9000, 3200 + msg.length * 45));
   }
   window.spToast = toast;
   window.alert = (m) => toast(m);

@@ -1634,3 +1634,91 @@ dialog.focus-dialog {
   font-size: 16px;
   letter-spacing: 0.08em;
 }
+
+/* ---------- Hausaufgaben: Bearbeiten, Wiederholung, Rückgängig ---------- */
+#list li .task-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#list li .edit-btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font:
+    600 13px Inter,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+#list li .edit-btn:hover {
+  border-color: color-mix(in srgb, var(--ink) 25%, var(--line));
+}
+#list li.editing {
+  display: block !important;
+}
+.task-edit {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px;
+  width: 100%;
+}
+.task-edit label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px !important;
+}
+.task-edit label:nth-child(3) {
+  grid-column: 1 / -1;
+}
+.task-edit input,
+.task-edit select {
+  width: 100%;
+}
+.task-edit-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+}
+.repeat-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.toast-action {
+  border: 0;
+  background: none;
+  color: #9fd3ff;
+  font:
+    700 14px Inter,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  padding: 2px 4px;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .task-edit {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ---------- Kalender-Export ---------- */
+#app .ics-card {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 12px;
+}
+#app .ics-card h2,
+#app .ics-card .sum {
+  margin: 0;
+}
+.ics-options {
+  display: grid;
+  gap: 6px;
+}
+#app .ics-card .btn {
+  justify-self: start;
+}
