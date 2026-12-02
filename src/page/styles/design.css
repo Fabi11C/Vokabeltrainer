@@ -1830,3 +1830,24 @@ dialog.focus-dialog {
   box-shadow: var(--shadow-md);
   z-index: 2;
 }
+
+/* ---------- Export für GoodNotes ---------- */
+.hw-goodnotes {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 10px 14px;
+}
+.hw-goodnotes > summary {
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 14px;
+}
+.hw-gn-body {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.hw-gn-body .hw-hint {
+  margin: 0;
+}

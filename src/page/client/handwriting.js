@@ -466,13 +466,15 @@
     return [...pts].sort((a, b) => a - b).map((i) => pre + i);
   }
   function layout(blocks, g, wr) {
-    const lines = []; // {words:[string], indent, kind, bulletFirst}
+    const lines = []; // {words:[string], indent, kind, bulletFirst, para}
     const space = wr.space;
+    let para = 0;
     for (const b of blocks) {
       if (!b.text) {
         lines.push({ words: [], kind: "blank" });
         continue;
       }
+      para++;
       const scale = b.kind === "h" ? 1.12 : 1;
       const indent = b.kind === "li" ? wr.measure("– ") + space * 0.6 : 0;
       let cur = [],
@@ -480,7 +482,7 @@
         first = true;
       const avail = () => g.avail - indent;
       const push = () => {
-        lines.push({ words: cur, kind: b.kind, indent, bullet: b.kind === "li" && first, scale });
+        lines.push({ words: cur, kind: b.kind, indent, bullet: b.kind === "li" && first, scale, para });
         cur = [];
         curW = 0;
         first = false;
@@ -792,14 +794,44 @@
       grainPattern = c.createPattern(n, "repeat");
     }
     c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = "destination-out";
     c.globalAlpha = amount;
     c.fillStyle = grainPattern;
-    c.fillRect(0, 0, W, H);
+    c.fillRect(0, 0, c.canvas.width, c.canvas.height);
     c.restore();
   }
+  // Rechteck um alle sichtbaren Pixel (für saubere Einzelbilder ohne Leerrand)
+  function trimCanvas(src, pad = 6) {
+    const w = src.width,
+      h = src.height,
+      d = src.getContext("2d").getImageData(0, 0, w, h).data;
+    let x0 = w,
+      y0 = h,
+      x1 = -1,
+      y1 = -1;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        if (d[(y * w + x) * 4 + 3] > 8) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+    if (x1 < 0) return null;
+    x0 = Math.max(0, x0 - pad);
+    y0 = Math.max(0, y0 - pad);
+    x1 = Math.min(w - 1, x1 + pad);
+    y1 = Math.min(h - 1, y1 + pad);
+    const out = document.createElement("canvas");
+    out.width = x1 - x0 + 1;
+    out.height = y1 - y0 + 1;
+    out.getContext("2d").drawImage(src, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    return { canvas: out, x: x0, y: y0 };
+  }
 
-  async function render() {
+  // collect = true: liefert statt der Vorschau die einzelnen Zeilen und Seiten ohne Papier (für den Export)
+  async function render(collect = false) {
     const text = $("hwText").value;
     updateCount();
     const stage = $("hwStage");
@@ -832,7 +864,17 @@
     let missing = new Set();
     if (font.id === "personal")
       for (const ch of normalizeText(text)) if (ch.trim() && !variantsOf(ch).length) missing.add(ch);
-    const out = [];
+    const out = [],
+      pieces = [],
+      inks = [];
+    // Jede Zeile wird auf einer eigenen, transparenten Leinwand gezeichnet und dann auf die Seite gesetzt.
+    // So lassen sich Zeilen einzeln exportieren, ohne dass Nachbarzeilen hineinragen.
+    const lineUp = Math.ceil(Math.max(g.capMax * Math.max(1, sizeFactor()) * 1.45, g.pitch * 0.9)),
+      lineDown = Math.ceil(g.xh * sizeFactor() * 1.3 + g.pitch * 0.25),
+      lineCanvas = document.createElement("canvas");
+    lineCanvas.width = W;
+    lineCanvas.height = lineUp + lineDown + 1;
+    const lc = lineCanvas.getContext("2d");
     for (let p = 0; p < count; p++) {
       const page = document.createElement("canvas");
       page.width = W;
@@ -842,12 +884,18 @@
       const ink = document.createElement("canvas");
       ink.width = W;
       ink.height = H;
-      const c = ink.getContext("2d");
-      inkStyle(c, pen, pen.alpha);
+      const inkCtx = ink.getContext("2d");
+      const c = lc;
       const slice = lines.slice(p * per, (p + 1) * per);
       slice.forEach((ln, i) => {
         const base = g.baselines[i];
         if (!ln.words.length) return;
+        // ganzzahlige Verschiebung, damit das Bild beim Aufsetzen auf die Seite nicht unscharf wird
+        const oy = Math.floor(base - lineUp);
+        lc.setTransform(1, 0, 0, 1, 0, 0);
+        lc.clearRect(0, 0, lineCanvas.width, lineCanvas.height);
+        lc.setTransform(1, 0, 0, 1, 0, -oy);
+        inkStyle(lc, pen, pen.alpha);
         const lineDy = jit(r, 0.04 * mess * g.pitch),
           slope = jit(r, 0.006 * mess);
         let x = g.left + ln.indent + jit(r, 1.2 * MM * mess);
@@ -893,15 +941,22 @@
           c.stroke();
           c.restore();
         }
+        grain(lc, pen.grain);
+        inkCtx.drawImage(lineCanvas, 0, oy);
+        if (collect) {
+          const t = trimCanvas(lineCanvas);
+          if (t) pieces.push({ page: p, para: ln.para, kind: ln.kind, canvas: t.canvas, x: t.x, y: t.y + oy });
+        }
       });
-      grain(c, pen.grain);
       pc.globalCompositeOperation = "multiply";
       pc.drawImage(ink, 0, 0);
       pc.globalCompositeOperation = "source-over";
+      if (collect) inks.push(ink);
       page.setAttribute("aria-label", "DIN-A4-Seite " + (p + 1));
       page.className = "hw-page";
       out.push(page);
     }
+    if (collect) return { pieces, inks, pageCount: count };
     pages = out;
     pageIndex = Math.min(pageIndex, pages.length - 1);
     stage.querySelectorAll("canvas").forEach((x) => x.remove());
@@ -935,7 +990,7 @@
     $("hwPageInfo").textContent = n ? "Seite " + (pageIndex + 1) + " von " + n : "Keine Seite";
     $("hwPrev").disabled = pageIndex <= 0;
     $("hwNext").disabled = pageIndex >= n - 1;
-    ["hwPng", "hwPdf", "hwPrint"].forEach((id) => ($(id).disabled = !n));
+    ["hwPng", "hwPdf", "hwPrint", "hwShare", "hwPieces"].forEach((id) => ($(id).disabled = !n));
   }
   function showPage(i) {
     if (!pages.length) return;
@@ -1134,18 +1189,108 @@
     }
     notify(pages.length + " Bild" + (pages.length === 1 ? "" : "er") + " gespeichert.", "ok");
   };
+  async function makePdf() {
+    const list = [];
+    for (const c of pages) {
+      const b = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.92));
+      list.push({ bytes: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height });
+    }
+    return { blob: new Blob([buildPdf(list)], { type: "application/pdf" }), count: list.length };
+  }
   $("hwPdf").onclick = async () => {
     try {
       if (!(await ready())) return;
-      const list = [];
-      for (const c of pages) {
-        const b = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.92));
-        list.push({ bytes: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height });
-      }
-      saveBlob(new Blob([buildPdf(list)], { type: "application/pdf" }), fileBase() + ".pdf");
-      notify("PDF mit " + list.length + " Seite" + (list.length === 1 ? "" : "n") + " gespeichert.", "ok");
+      const { blob, count } = await makePdf();
+      saveBlob(blob, fileBase() + ".pdf");
+      notify("PDF mit " + count + " Seite" + (count === 1 ? "" : "n") + " gespeichert.", "ok");
     } catch (e) {
       notify("PDF-Export fehlgeschlagen: " + (e.message || e), "error");
+    }
+  };
+
+  /* ---------- Export für GoodNotes & andere Notiz-Apps ---------- */
+  // Teilen-Menü (iPad/iPhone/Android): PDF direkt an GoodNotes, Dateien o. Ä. übergeben
+  $("hwShare").onclick = async () => {
+    try {
+      if (!(await ready())) return;
+      const { blob, count } = await makePdf(),
+        name = fileBase() + ".pdf",
+        file = new File([blob], name, { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: name });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      saveBlob(blob, name);
+      notify(
+        "Dieser Browser kann nicht direkt teilen. Das PDF (" +
+          count +
+          " Seite" +
+          (count === 1 ? "" : "n") +
+          ") wurde gespeichert – in GoodNotes über „+“ → „Importieren“ öffnen.",
+        "info",
+        { duration: 9000 },
+      );
+    } catch (e) {
+      notify("Teilen fehlgeschlagen: " + (e.message || e), "error");
+    }
+  };
+  const canvasPng = (c) => new Promise((r) => c.toBlob(r, "image/png"));
+  const pad3 = (n) => String(n).padStart(3, "0");
+  // Transparente PNGs: ganze Seiten ohne Papier, Absätze oder einzelne Zeilen (jeweils zugeschnitten)
+  $("hwPieces").onclick = async () => {
+    const btn = $("hwPieces"),
+      mode = $("hwPieceMode").value;
+    btn.disabled = true;
+    try {
+      await ready();
+      if (!pages.length) return;
+      const res = await render(true);
+      if (!res || !res.pieces) throw new Error("Es gibt noch nichts zu exportieren.");
+      if (res.pageCount > 20) throw new Error("Der Text ist für diesen Export zu lang (mehr als 20 Seiten).");
+      const base = fileBase(),
+        files = [];
+      const add = async (name, canvas) =>
+        files.push({ name, bytes: new Uint8Array(await (await canvasPng(canvas)).arrayBuffer()) });
+      if (mode === "page") {
+        for (let i = 0; i < res.inks.length; i++) await add(base + "-seite-" + pad3(i + 1) + ".png", res.inks[i]);
+      } else if (mode === "line") {
+        for (let i = 0; i < res.pieces.length; i++)
+          await add(base + "-zeile-" + pad3(i + 1) + ".png", res.pieces[i].canvas);
+      } else {
+        const groups = new Map();
+        res.pieces.forEach((p) => {
+          const key = p.page + ":" + p.para;
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(p);
+        });
+        let n = 0;
+        for (const list of groups.values()) {
+          const x0 = Math.min(...list.map((p) => p.x)),
+            y0 = Math.min(...list.map((p) => p.y)),
+            x1 = Math.max(...list.map((p) => p.x + p.canvas.width)),
+            y1 = Math.max(...list.map((p) => p.y + p.canvas.height));
+          const c = document.createElement("canvas");
+          c.width = x1 - x0;
+          c.height = y1 - y0;
+          const cx = c.getContext("2d");
+          list.forEach((p) => cx.drawImage(p.canvas, p.x - x0, p.y - y0));
+          await add(base + "-absatz-" + pad3(++n) + ".png", c);
+        }
+      }
+      if (!files.length) throw new Error("Es wurden keine Teile gefunden.");
+      saveBlob(
+        files.length === 1 ? new Blob([files[0].bytes], { type: "image/png" }) : buildZip(files),
+        files.length === 1 ? files[0].name : base + "-teile.zip",
+      );
+      notify(files.length + " transparente" + (files.length === 1 ? "s Bild" : " Bilder") + " gespeichert.", "ok");
+    } catch (e) {
+      notify("Export fehlgeschlagen: " + (e.message || e), "error");
+    } finally {
+      btn.disabled = false;
     }
   };
   $("hwPrint").onclick = async () => {

@@ -1138,9 +1138,34 @@
                 <div class="hw-row">
                   <button type="button" class="btn ghost sm" id="hwPng" title="Eine Seite als PNG, mehrere als ZIP">PNG</button
                   ><button type="button" class="btn ghost sm" id="hwPdf">PDF</button
+                  ><button type="button" class="btn ghost sm" id="hwShare" title="Teilen-Menü, z. B. direkt an GoodNotes">
+                    Teilen</button
                   ><button type="button" class="btn sm" id="hwPrint">Drucken</button>
                 </div>
               </div>
+              <details class="hw-goodnotes" id="hwGoodnotes">
+                <summary>Für GoodNotes und andere Notiz-Apps</summary>
+                <div class="hw-gn-body">
+                  <p class="hw-hint">
+                    <strong>PDF:</strong> „Teilen“ öffnet auf dem iPad das Teilen-Menü, dort „GoodNotes“ wählen. Die Seiten
+                    erscheinen als neues Dokument, darauf schreibst du mit dem Pencil.
+                  </p>
+                  <p class="hw-hint">
+                    <strong>Bearbeitbar:</strong> GoodNotes kann keine Handschrift-Striche aus Dateien übernehmen. Du
+                    kannst aber transparente Bilder erzeugen, die GoodNotes als einzelne Objekte behandelt. Sie lassen
+                    sich verschieben, skalieren und löschen und liegen auf deinem eigenen Papier. ZIP in „Dateien“
+                    entpacken, dann in GoodNotes über „+“ → „Foto/Datei einfügen“.
+                  </p>
+                  <div class="hw-row">
+                    <select id="hwPieceMode" aria-label="Aufteilung der Einzelbilder">
+                      <option value="line">Jede Zeile einzeln</option>
+                      <option value="para">Jeder Absatz einzeln</option>
+                      <option value="page">Ganze Seite ohne Papier</option>
+                    </select>
+                    <button type="button" class="btn ghost sm" id="hwPieces">Transparente PNGs (ZIP)</button>
+                  </div>
+                </div>
+              </details>
               <div class="hw-stage" id="hwStage">
                 <div class="hw-empty" id="hwEmpty">
                   <strong>Deine Seite erscheint hier</strong
