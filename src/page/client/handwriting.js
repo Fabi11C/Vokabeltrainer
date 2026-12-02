@@ -78,6 +78,8 @@
     grid: { pitch: 10 * MM, grid: 5 * MM },
     dots: { pitch: 10 * MM, grid: 5 * MM },
     blank: { pitch: 9 * MM },
+    // Grundschul-Lineatur: Ober-, Mittel-, Grund- und Unterlinie, Mittelband 4 mm
+    school: { pitch: 17 * MM, band: 4 * MM },
   };
 
   /* ---------- Zustand ---------- */
@@ -93,6 +95,10 @@
     margin: true,
     date: false,
     mess: 45,
+    gap: 1,
+    hyphen: false,
+    texture: false,
+    connect: true,
     seed: 1 + Math.floor(Math.random() * 1e6),
   };
   try {
@@ -260,7 +266,10 @@
 
   /* ---------- Layout ---------- */
   // Große Schrift: auf Linienpapier jede 2. bzw. 3. Linie nutzen, damit nichts über mehrere Linien läuft
-  const lineMult = () => (S.paper === "blank" ? 1 : Math.max(1, Math.ceil(S.size / 140)));
+  const lineMult = () =>
+    S.paper === "blank" || S.paper === "school" ? 1 : Math.max(Number(S.gap) || 1, Math.ceil(S.size / 140));
+  // Schriftgröße; auf der Grundschul-Lineatur passt sich die Schrift den Linien an
+  const sizeFactor = () => (S.paper === "school" ? 1 : S.size / 100);
   function geometry() {
     const paper = PAPERS[S.paper],
       pitch = S.paper === "blank" ? (paper.pitch * S.size) / 100 : paper.pitch;
@@ -275,7 +284,10 @@
       rules = [];
     for (let y = first; y < H - 15 * MM; y += pitch) rules.push(y);
     const baselines = rules.filter((y, i) => i % mult === 0);
-    return { pitch, left, right, baselines, rules, mult, avail: W - left - right };
+    // x-Höhe (Höhe von a, e, n …) und maximale Großbuchstabenhöhe
+    const xh = paper.band ? paper.band : pitch * 0.3,
+      capMax = paper.band ? paper.band * 2.05 : pitch * 0.74;
+    return { pitch, left, right, baselines, rules, mult, xh, capMax, school: !!paper.band, avail: W - left - right };
   }
   function parseBlocks(text) {
     const out = [];
@@ -301,12 +313,12 @@
   /* Schreibwerkzeug: liefert Funktionen zum Messen und Zeichnen eines Wortes */
   function makeWriter(g) {
     const font = FONT[S.font];
-    const size = S.size / 100;
+    const size = sizeFactor();
     if (font.id !== "personal") {
       const m = fontMetrics(font.family);
       // x-Höhe auf ~30 % des Linienabstands normieren, Großbuchstaben dürfen 72 % nicht überschreiten
-      let fs = (100 * (g.pitch * 0.3 * size)) / m.xh;
-      fs = Math.min(fs, (100 * (g.pitch * 0.74 * Math.max(1, size))) / m.cap);
+      let fs = (100 * (g.xh * size)) / m.xh;
+      fs = Math.min(fs, (100 * (g.capMax * Math.max(1, size))) / m.cap);
       mctx.font = fs + 'px "' + font.family + '"';
       const sp = mctx.measureText(" ").width;
       const fbm = fontMetrics("Kalam"),
@@ -328,10 +340,10 @@
       return { kind: "font", font, fs, fbFs, measure, space: Math.max(sp * (font.connected ? 1.35 : 1.15), fs * 0.26) };
     }
     // eigene Handschrift: Einheit = Höhe der Schreibfläche
-    const unit = (g.pitch * 0.3 * size) / (PAD_BASE - PAD_MID);
+    const unit = (g.xh * size) / (PAD_BASE - PAD_MID);
     const fbFamily = "Kalam",
       fm = fontMetrics(fbFamily),
-      fbFs = (100 * (g.pitch * 0.3 * size)) / fm.xh;
+      fbFs = (100 * (g.xh * size)) / fm.xh;
     const glyphCache = {};
     function glyphs(ch) {
       if (glyphCache[ch]) return glyphCache[ch];
@@ -380,6 +392,79 @@
     };
   }
 
+  /* Einfache deutsche Silbentrennung nach Lautregeln – ohne Wörterbuch, daher bei
+     zusammengesetzten Wörtern nicht immer richtig (deshalb standardmäßig aus).
+     - Doppellaute (ei, au, eu, äu, ie, ai) und ch, ck, sch, ph, qu bleiben zusammen
+     - zwischen Vokalen: vor dem letzten Konsonanten trennen (Ta-fel, Kin-der, Zu-cker),
+       erlaubte Silbenanfänge bleiben zusammen (Ta-blet, Mi-kro, Sauer-stoff)
+     - bekannte Vorsilben werden abgetrennt (aus-, auf-, ver-, über- …)
+     Liefert Trennstellen (Zeichenindex) mit mindestens 2 Zeichen links und 3 rechts. */
+  const ONSETS2 = new Set(["bl", "br", "pl", "pr", "kl", "kr", "gl", "gr", "fl", "fr", "tr", "dr", "kn", "zw"]);
+  const ONSETS3 = new Set(["str", "spr", "spl"]);
+  const PREFIXES = [
+    "haus",
+    "aus",
+    "auf",
+    "ein",
+    "über",
+    "unter",
+    "durch",
+    "rück",
+    "vor",
+    "ver",
+    "zer",
+    "ent",
+    "nach",
+    "bei",
+    "weg",
+  ];
+  function hyphenPoints(word) {
+    const m = word.match(/^([^A-Za-zÄÖÜäöüß]*)([A-Za-zÄÖÜäöüß]{5,})([^A-Za-zÄÖÜäöüß]*)$/);
+    if (!m) return [];
+    const pre = m[1].length,
+      lw = m[2].toLowerCase();
+    const isV = (c) => "aeiouäöüy".includes(c);
+    const units = [];
+    for (let i = 0; i < lw.length; ) {
+      const three = lw.slice(i, i + 3),
+        two = lw.slice(i, i + 2);
+      if (three === "sch") (units.push({ v: false, i, t: three }), (i += 3));
+      else if (["ch", "ck", "ph", "th", "qu"].includes(two)) (units.push({ v: false, i, t: two }), (i += 2));
+      else if (["ei", "au", "eu", "äu", "ie", "ai"].includes(two)) (units.push({ v: true, i, t: two }), (i += 2));
+      else (units.push({ v: isV(lw[i]), i, t: lw[i] }), i++);
+    }
+    const pts = new Set();
+    // Vorsilben
+    let prefixEnd = 0;
+    for (const p of PREFIXES)
+      if (lw.startsWith(p) && lw.length - p.length >= 4) {
+        pts.add(p.length);
+        prefixEnd = p.length;
+        break;
+      }
+    for (let k = 1; k < units.length; k++) {
+      if (!units[k - 1].v || units[k].v) continue;
+      let j = k;
+      while (j < units.length && !units[j].v) j++;
+      if (j >= units.length) break;
+      const cons = units.slice(k, j);
+      // Silbenanfang so lang wie erlaubt
+      let take = 1;
+      const tail = (n) =>
+        cons
+          .slice(-n)
+          .map((u) => u.t)
+          .join("");
+      if (cons.length >= 3 && ONSETS3.has(tail(3))) take = 3;
+      else if (cons.length >= 3 && tail(2) === "st") take = 2;
+      else if (cons.length >= 2 && ONSETS2.has(tail(2))) take = 2;
+      const at = cons[cons.length - take].i;
+      // nicht innerhalb oder direkt neben einer erkannten Vorsilbe trennen
+      if (prefixEnd && Math.abs(at - prefixEnd) <= 1) continue;
+      if (at >= 2 && lw.length - at >= 3) pts.add(at);
+    }
+    return [...pts].sort((a, b) => a - b).map((i) => pre + i);
+  }
   function layout(blocks, g, wr) {
     const lines = []; // {words:[string], indent, kind, bulletFirst}
     const space = wr.space;
@@ -417,6 +502,19 @@
           word = word.slice(cut);
           w = wr.measure(word, scale);
         }
+        // Silbentrennung, wenn sonst eine große Lücke am Zeilenende bliebe
+        while (S.hyphen && cur.length && curW + space + w > avail()) {
+          const rest = avail() - curW - space;
+          if (rest < avail() * 0.12) break;
+          const cut = hyphenPoints(word)
+            .reverse()
+            .find((i) => wr.measure(word.slice(0, i) + "-", scale) <= rest);
+          if (!cut) break;
+          cur.push(word.slice(0, cut) + "-");
+          push();
+          word = word.slice(cut);
+          w = wr.measure(word, scale);
+        }
         if (cur.length && curW + space + w > avail()) push();
         curW += (cur.length ? space : 0) + w;
         cur.push(word);
@@ -433,6 +531,48 @@
     c.fillRect(0, 0, W, H);
     c.save();
     c.lineWidth = 1.4;
+    if (S.texture) {
+      // leichte Papierstruktur
+      if (!paperPattern) {
+        const n = document.createElement("canvas");
+        n.width = n.height = 200;
+        const pg = n.getContext("2d"),
+          img = pg.createImageData(200, 200),
+          rr = rng(7);
+        for (let i = 0; i < img.data.length; i += 4) {
+          const v = 120 + rr() * 80;
+          img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+          img.data[i + 3] = rr() * 16;
+        }
+        pg.putImageData(img, 0, 0);
+        paperPattern = c.createPattern(n, "repeat");
+      }
+      c.save();
+      c.fillStyle = paperPattern;
+      c.fillRect(0, 0, W, H);
+      c.restore();
+    }
+    if (g.school) {
+      const band = PAPERS.school.band;
+      for (const y of g.rules) {
+        // Mittelband leicht farbig, Grundlinie kräftiger
+        c.fillStyle = "rgba(120,160,210,.08)";
+        c.fillRect(0, y - band, W, band);
+        [
+          [y - 2 * band, "#c3d3e6", 1.1],
+          [y - band, "#c3d3e6", 1.1],
+          [y, "#8fb0d6", 1.6],
+          [y + band, "#c3d3e6", 1.1],
+        ].forEach(([ly, col, lw]) => {
+          c.strokeStyle = col;
+          c.lineWidth = lw;
+          c.beginPath();
+          c.moveTo(0, ly);
+          c.lineTo(W, ly);
+          c.stroke();
+        });
+      }
+    }
     if (S.paper === "ruled" || S.paper === "wide") {
       c.strokeStyle = "#b9cbe0";
       for (const y of g.rules) {
@@ -556,12 +696,17 @@
     }
     c.restore();
   }
+  const CONNECTABLE = /^[a-zäöüß]$/;
   function drawWordOwn(c, wr, word, x, y, r, mess, pen, scale, last) {
     let cx = x;
-    const slantBase = (S.slant * Math.PI) / 180;
+    const slantBase = (S.slant * Math.PI) / 180,
+      tanS = Math.tan(slantBase);
+    let prevExit = null,
+      prevCh = "";
     for (const ch of word) {
       const vs = wr.glyphs(ch);
       if (!vs.length) {
+        prevExit = null;
         // Ersatzschrift für fehlende Zeichen
         const fs = wr.fbFs * scale;
         c.save();
@@ -580,9 +725,30 @@
       last[ch] = k;
       const g = vs[k],
         u = wr.unit * scale * (1 + jit(r, 0.05 * mess)),
-        wf = 1 + jit(r, 0.04 * mess);
+        wf = 1 + jit(r, 0.04 * mess),
+        gy = y + jit(r, 0.025 * mess * wr.unit);
+      // Verbindungsstrich vom Ende des vorigen zum Anfang dieses Buchstabens (wie Schreibschrift)
+      const xhPx = (PAD_BASE - PAD_MID) * u;
+      const pts = g.paths.flat().map((p) => [(p[0] - g.minX) * g.asp * wf * u, (p[1] - g.baseline) * u]);
+      const low = pts.filter((p) => p[1] >= -xhPx * 0.75);
+      const abs = (p) => [cx + p[0] - tanS * p[1], gy + p[1]];
+      const entry = low.length ? abs(low.reduce((a, b) => (b[0] < a[0] ? b : a))) : null;
+      if (S.connect && prevExit && entry && CONNECTABLE.test(prevCh) && CONNECTABLE.test(ch)) {
+        c.save();
+        c.lineCap = "round";
+        c.lineWidth = (1.9 + S.weight * 0.75) * 0.85 * Math.pow(S.size / 100, S.size > 100 ? 0.65 : 0.5);
+        c.beginPath();
+        c.moveTo(prevExit[0], prevExit[1]);
+        const mx = (prevExit[0] + entry[0]) / 2,
+          my = Math.max(prevExit[1], entry[1]) + xhPx * 0.12;
+        c.quadraticCurveTo(mx, my, entry[0], entry[1]);
+        c.stroke();
+        c.restore();
+      }
+      prevExit = low.length ? abs(low.reduce((a, b) => (b[0] > a[0] ? b : a))) : null;
+      prevCh = ch;
       c.save();
-      c.translate(cx, y + jit(r, 0.025 * mess * wr.unit));
+      c.translate(cx, gy);
       c.rotate(jit(r, 0.05 * mess));
       c.transform(1, 0, -Math.tan(slantBase), 1, 0, 0);
       // Punkte in Pixel umrechnen, damit die Strichstärke unverzerrt bleibt
@@ -609,7 +775,8 @@
       cx += g.width * scale * wf + wr.gap * (1 + jit(r, 0.35 * mess));
     }
   }
-  let grainPattern = null;
+  let grainPattern = null,
+    paperPattern = null;
   function grain(c, amount) {
     if (amount <= 0) return;
     if (!grainPattern) {
@@ -862,16 +1029,8 @@
     const first =
       normalizeText($("hwText").value)
         .split("\n")
-        .find((l) => l.trim()) || "handschrift";
-    return (
-      first
-        .replace(/^#+\s*/, "")
-        .replace(/[^\wäöüÄÖÜß -]/g, "")
-        .trim()
-        .slice(0, 40)
-        .replace(/\s+/g, "-")
-        .toLowerCase() || "handschrift"
-    );
+        .find((l) => l.trim()) || "";
+    return spSafeFileName(first.replace(/^#+\s*/, ""), "handschrift").toLowerCase();
   };
   async function ready() {
     await render();
@@ -881,12 +1040,97 @@
     }
     return true;
   }
+  // Minimales ZIP (ohne Kompression – PNG ist bereits komprimiert)
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function buildZip(files) {
+    const enc = new TextEncoder(),
+      parts = [],
+      central = [];
+    let offset = 0;
+    const le = (n, b) => {
+      const a = new Uint8Array(b);
+      for (let i = 0; i < b; i++) a[i] = (n >>> (8 * i)) & 0xff;
+      return a;
+    };
+    const d = new Date(),
+      time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+      date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    for (const f of files) {
+      const name = enc.encode(f.name),
+        crc = crc32(f.bytes),
+        size = f.bytes.length;
+      const common = [
+        le(20, 2),
+        le(0x0800, 2),
+        le(0, 2),
+        le(time, 2),
+        le(date, 2),
+        le(crc, 4),
+        le(size, 4),
+        le(size, 4),
+        le(name.length, 2),
+      ];
+      const local = [le(0x04034b50, 4), ...common, le(0, 2), name, f.bytes];
+      central.push([
+        le(0x02014b50, 4),
+        le(20, 2),
+        ...common,
+        le(0, 2),
+        le(0, 2),
+        le(0, 2),
+        le(0, 2),
+        le(0, 4),
+        le(offset, 4),
+        name,
+      ]);
+      local.forEach((p) => parts.push(p));
+      offset += local.reduce((s, p) => s + p.length, 0);
+    }
+    const cdStart = offset;
+    let cdSize = 0;
+    central.flat().forEach((p) => {
+      parts.push(p);
+      cdSize += p.length;
+    });
+    parts.push(
+      le(0x06054b50, 4),
+      le(0, 2),
+      le(0, 2),
+      le(files.length, 2),
+      le(files.length, 2),
+      le(cdSize, 4),
+      le(cdStart, 4),
+      le(0, 2),
+    );
+    return new Blob(parts, { type: "application/zip" });
+  }
   $("hwPng").onclick = async () => {
     if (!(await ready())) return;
-    for (let i = 0; i < pages.length; i++) {
-      const b = await new Promise((r) => pages[i].toBlob(r, "image/png"));
-      saveBlob(b, fileBase() + (pages.length > 1 ? "-seite-" + (i + 1) : "") + ".png");
-      if (i < pages.length - 1) await new Promise((r) => setTimeout(r, 500));
+    if (pages.length === 1) {
+      saveBlob(await new Promise((r) => pages[0].toBlob(r, "image/png")), fileBase() + ".png");
+    } else {
+      const files = [];
+      for (let i = 0; i < pages.length; i++) {
+        const b = await new Promise((r) => pages[i].toBlob(r, "image/png"));
+        files.push({
+          name: fileBase() + "-seite-" + String(i + 1).padStart(2, "0") + ".png",
+          bytes: new Uint8Array(await b.arrayBuffer()),
+        });
+      }
+      saveBlob(buildZip(files), fileBase() + ".zip");
     }
     notify(pages.length + " Bild" + (pages.length === 1 ? "" : "er") + " gespeichert.", "ok");
   };
@@ -1050,6 +1294,25 @@
   $("hwMargin").onchange = (e) => {
     S.margin = e.target.checked;
     persist();
+    schedule(0);
+  };
+  [
+    ["hwHyphen", "hyphen"],
+    ["hwTexture", "texture"],
+    ["hwConnect", "connect"],
+  ].forEach(([id, key]) => {
+    $(id).checked = !!S[key];
+    $(id).onchange = (e) => {
+      S[key] = e.target.checked;
+      persist();
+      schedule(0);
+    };
+  });
+  $("hwGap").value = String(S.gap || 1);
+  $("hwGap").onchange = (e) => {
+    S.gap = Number(e.target.value) || 1;
+    persist();
+    $("hwSizeOut").textContent = ranges.hwSize[1](S.size);
     schedule(0);
   };
   $("hwDate").checked = S.date;

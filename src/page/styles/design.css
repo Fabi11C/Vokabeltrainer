@@ -1582,7 +1582,8 @@ dialog.focus-dialog {
   text-decoration: underline;
 }
 #auth .reset-form {
-  display: grid;
+  display: grid !important;
+  grid-template-columns: 1fr !important;
   gap: 12px;
 }
 #auth .reset-form h2 {

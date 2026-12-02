@@ -1080,8 +1080,14 @@
                   <option value="grid">Kariert (5 mm)</option>
                   <option value="dots">Punktraster (5 mm)</option>
                   <option value="blank">Blanko</option>
+                  <option value="school">Grundschul-Lineatur (4 Linien)</option>
+                </select>
+                <select id="hwGap" aria-label="Zeilenabstand">
+                  <option value="1">Auf jede Linie schreiben</option>
+                  <option value="2">Nur jede 2. Linie</option>
                 </select>
                 <label class="hw-check"><input type="checkbox" id="hwMargin" checked /> Rand links (rote Linie)</label>
+                <label class="hw-check"><input type="checkbox" id="hwTexture" /> Papierstruktur</label>
                 <label class="hw-check"><input type="checkbox" id="hwDate" /> Datum oben rechts eintragen</label>
               </div>
 
@@ -1096,6 +1102,10 @@
                   <label for="hwMess">Unregelmäßigkeit <output id="hwMessOut">mittel</output></label
                   ><input id="hwMess" type="range" min="0" max="100" step="5" value="45" />
                 </div>
+                <label class="hw-check"><input type="checkbox" id="hwHyphen" /> Silbentrennung am Zeilenende (automatisch)</label>
+                <label class="hw-check"
+                  ><input type="checkbox" id="hwConnect" checked /> Buchstaben verbinden (eigene Handschrift)</label
+                >
                 <p class="hw-hint">
                   Steuert, wie stark Buchstaben, Zeilen und Abstände leicht schwanken – wie beim echten Schreiben. Die
                   Abweichungen bleiben stabil, bis du neu mischst.
@@ -1111,7 +1121,7 @@
                   ><button type="button" class="btn ghost sm icon" id="hwNext" aria-label="Nächste Seite">›</button>
                 </div>
                 <div class="hw-row">
-                  <button type="button" class="btn ghost sm" id="hwPng">PNG</button
+                  <button type="button" class="btn ghost sm" id="hwPng" title="Eine Seite als PNG, mehrere als ZIP">PNG</button
                   ><button type="button" class="btn ghost sm" id="hwPdf">PDF</button
                   ><button type="button" class="btn sm" id="hwPrint">Drucken</button>
                 </div>

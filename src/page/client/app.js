@@ -14,6 +14,22 @@ let subjectManuallyEdited = false,
   dueManuallyEdited = false,
   lastAutoDue = "";
 const $ = (id) => document.getElementById(id);
+// Dateinamen nur aus ASCII-Zeichen: Chrome ignoriert sonst den Namen bei Downloads
+// und speichert als „download“ ohne Endung (z. B. bei „Übung“ oder „Fotosynthese – Teil 2“).
+function spSafeFileName(base, fallback) {
+  const map = { ä: "ae", ö: "oe", ü: "ue", Ä: "Ae", Ö: "Oe", Ü: "Ue", ß: "ss" };
+  return (
+    String(base || "")
+      .replace(/[äöüÄÖÜß]/g, (c) => map[c])
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^A-Za-z0-9 _-]+/g, " ")
+      .trim()
+      .replace(/\s+/g, "-")
+      .slice(0, 50)
+      .replace(/-+$/, "") || fallback
+  );
+}
 function el(tag, cls, txt) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -3572,11 +3588,7 @@ $("sp2AiDownload").onclick = () => {
   const url = URL.createObjectURL(new Blob([sp2AiText], { type: "text/plain;charset=utf-8" })),
     link = document.createElement("a");
   link.href = url;
-  link.download =
-    ((sp2AiMeta.title || "lernhilfe")
-      .replace(/[^\wäöüÄÖÜß -]+/g, "")
-      .trim()
-      .slice(0, 50) || "lernhilfe") + ".txt";
+  link.download = spSafeFileName(sp2AiMeta.title, "lernhilfe") + ".txt";
   document.body.append(link);
   link.click();
   link.remove();
@@ -3679,13 +3691,7 @@ function sp2PdfSave(bytes, name) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 function sp2PdfName(base, fallback) {
-  return (
-    ((base || "")
-      .replace(/[^\wäöüÄÖÜß -]+/g, "")
-      .trim()
-      .slice(0, 50)
-      .replace(/\s+/g, "-") || fallback) + ".pdf"
-  );
+  return spSafeFileName(base, fallback) + ".pdf";
 }
 // Zeichnet jede Seite auf dieselbe Leinwand und sammelt die JPEG-Daten (spart Speicher)
 async function sp2PdfPages(draw, count) {
