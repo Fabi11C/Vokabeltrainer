@@ -1,236 +1,1455 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#286b4b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SchulPilot">
-<link rel="manifest" href="/manifest.webmanifest">
-<script>/*@include client/theme-init.js*/</script>
-<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
-<title>SchulPilot – Hausaufgaben &amp; Stundenplan</title>
-<link rel="stylesheet" href="/fonts/inter.css">
-<style>/*@include styles/base.css*/</style>
-<style>/*@include styles/design.css*/</style></head>
-<body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#286b4b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SchulPilot" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      /*@include client/theme-init.js*/
+    </script>
+    <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <title>SchulPilot – Hausaufgaben &amp; Stundenplan</title>
+    <link rel="stylesheet" href="/fonts/inter.css" />
+    <style>
+      /*@include styles/base.css*/
+    </style>
+    <style>
+      /*@include styles/design.css*/
+    </style>
+  </head>
+  <body>
+    <div id="auth">
+      <main>
+        <div class="auth-intro">
+          <div class="auth-mark"><img src="/icons/icon-192.png" alt="" /><span>SchulPilot</span></div>
+          <h2>Dein Schulalltag.<br />Übersichtlich an einem Ort.</h2>
+          <p>Hausaufgaben, Stundenplan, Noten und Lernen – synchronisiert auf all deinen Geräten.</p>
+          <ul class="auth-features">
+            <li>
+              <b>✓</b>
+              <div>Hausaufgaben &amp; Kalender<span>Fälligkeiten, Fotos und Erinnerungen</span></div>
+            </li>
+            <li>
+              <b>★</b>
+              <div>Lernen mit KI<span>Lernassistent, Vokabeltrainer und Lernplan</span></div>
+            </li>
+            <li>
+              <b>✎</b>
+              <div>Text zu Handschrift<span>Lernzettel als DIN-A4-Seite in Handschrift</span></div>
+            </li>
+            <li>
+              <b>↗</b>
+              <div>Fortschritt im Blick<span>Notenschnitt, Lernzeit und Lernserie</span></div>
+            </li>
+          </ul>
+        </div>
+        <div class="card auth">
+          <div class="auth-mark"><img src="/icons/icon-192.png" alt="" /><span>FÜR DEINEN SCHULALLTAG</span></div>
+          <h1 style="font-size: 2.2rem">SchulPilot</h1>
+          <p class="sum">Melde dich an, um Aufgaben, Stundenplan und Noten an einem Ort zu verwalten.</p>
 
-<div id="auth"><main>
-<div class="auth-intro"><div class="auth-mark"><img src="/icons/icon-192.png" alt=""><span>SchulPilot</span></div><h2>Dein Schulalltag.<br>Übersichtlich an einem Ort.</h2><p>Hausaufgaben, Stundenplan, Noten und Lernen – synchronisiert auf all deinen Geräten.</p><ul class="auth-features"><li><b>✓</b><div>Hausaufgaben &amp; Kalender<span>Fälligkeiten, Fotos und Erinnerungen</span></div></li><li><b>★</b><div>Lernen mit KI<span>Lernassistent, Vokabeltrainer und Lernplan</span></div></li><li><b>✎</b><div>Text zu Handschrift<span>Lernzettel als DIN-A4-Seite in Handschrift</span></div></li><li><b>↗</b><div>Fortschritt im Blick<span>Notenschnitt, Lernzeit und Lernserie</span></div></li></ul></div>
-<div class="card auth">
-<div class="auth-mark"><img src="/icons/icon-192.png" alt=""><span>FÜR DEINEN SCHULALLTAG</span></div><h1 style="font-size:2.2rem">SchulPilot</h1>
-<p class="sum">Melde dich an, um Aufgaben, Stundenplan und Noten an einem Ort zu verwalten.</p>
+          <form id="authForm" style="margin-top: 20px">
+            <div class="wide">
+              <label for="un">Benutzername</label><input id="un" autocomplete="username" required maxlength="30" />
+            </div>
+            <div class="wide">
+              <label for="pw">Passwort (mindestens 8 Zeichen)</label
+              ><input id="pw" type="password" autocomplete="current-password" required />
+            </div>
+            <button class="btn add" type="submit">Anmelden</button>
+            <button class="btn ghost add" id="reg" type="button">Neues Konto erstellen</button>
+          </form>
+          <p class="err" id="err" role="alert"></p>
+        </div>
+      </main>
+    </div>
 
-<form id="authForm" style="margin-top:20px">
-<div class="wide"><label for="un">Benutzername</label><input id="un" autocomplete="username" required maxlength="30"></div>
-<div class="wide"><label for="pw">Passwort (mindestens 8 Zeichen)</label><input id="pw" type="password" autocomplete="current-password" required></div>
-<button class="btn add" type="submit">Anmelden</button>
-<button class="btn ghost add" id="reg" type="button">Neues Konto erstellen</button>
-</form>
-<p class="err" id="err" role="alert"></p>
-</div>
-</main></div>
+    <div id="app" hidden>
+      <header class="topbar">
+        <button
+          type="button"
+          class="icon-btn"
+          id="navOpen"
+          aria-label="Menü öffnen"
+          aria-controls="sidebar"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg></button
+        ><a class="brand" href="#hausaufgaben"><img src="/icons/icon-192.png" alt="" /><span>SchulPilot</span></a
+        ><button type="button" class="icon-btn" data-open-palette aria-label="Schnellsuche öffnen">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.3-4.3" />
+          </svg>
+        </button>
+      </header>
+      <div class="scrim" id="navScrim" hidden></div>
+      <aside class="sidebar" id="sidebar" aria-label="Hauptnavigation">
+        <a class="brand" href="#hausaufgaben"><img src="/icons/icon-192.png" alt="" /><span>SchulPilot</span></a>
+        <button type="button" class="search-trigger" data-open-palette>
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.3-4.3" /></svg
+          ><span>Suchen</span><kbd>Strg K</kbd>
+        </button>
+        <nav class="side-nav">
+          <p class="side-label">Alltag</p>
+          <a href="#hausaufgaben" id="tabH"
+            ><svg viewBox="0 0 24 24">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg
+            ><span>Hausaufgaben</span><b class="nav-count" id="navCountH" hidden></b
+          ></a>
+          <a href="#kalender" id="tabK"
+            ><svg viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" /></svg
+            ><span>Kalender</span></a
+          >
+          <a href="#stundenplan" id="tabS"
+            ><svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M3 9h18M3 15h18M9 3v18" /></svg
+            ><span>Stundenplan</span></a
+          >
+          <a href="#noten" id="tabN"
+            ><svg viewBox="0 0 24 24">
+              <path d="M3 3v18h18" />
+              <path d="M7 14l4-4 4 4 5-6" /></svg
+            ><span>Noten</span></a
+          >
+          <a href="#arbeiten" id="tabE"
+            ><svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="5" />
+              <circle cx="12" cy="12" r="1" /></svg
+            ><span>Klassenarbeiten</span></a
+          >
+          <p class="side-label">Lernen</p>
+          <a href="#lernen" id="tabA"
+            ><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z" /></svg
+            ><span>Lernassistent</span></a
+          >
+          <a href="#lernplan" id="tabP"
+            ><svg viewBox="0 0 24 24">
+              <path d="M8 6h13M8 12h13M8 18h13" />
+              <path d="M3 6h.01M3 12h.01M3 18h.01" /></svg
+            ><span>Lernplan</span></a
+          >
+          <a href="#lernkarten" id="tabL"
+            ><svg viewBox="0 0 24 24">
+              <rect x="2" y="7" width="15" height="13" rx="2" />
+              <path d="M7 3h13a2 2 0 0 1 2 2v11" /></svg
+            ><span>Vokabeltrainer</span></a
+          >
+          <a href="#schulheft" id="tabB"
+            ><svg viewBox="0 0 24 24">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" />
+              <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></svg
+            ><span>Schulheft</span></a
+          >
+          <a href="#fortschritt" id="tabX"
+            ><svg viewBox="0 0 24 24">
+              <path d="M22 7l-8.5 8.5-5-5L2 17" />
+              <path d="M16 7h6v6" /></svg
+            ><span>Fortschritt</span></a
+          >
+          <p class="side-label">Werkzeuge</p>
+          <a href="#text-zu-handschrift" id="tabT"
+            ><svg viewBox="0 0 24 24">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg
+            ><span>Text zu Handschrift</span></a
+          >
+          <a href="#bildgenerator" id="tabI"
+            ><svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="M21 15l-5-5L5 21" /></svg
+            ><span>Bildgenerator</span></a
+          >
+          <p class="side-label">Gemeinsam</p>
+          <a href="#freunde" id="tabF"
+            ><svg viewBox="0 0 24 24">
+              <circle cx="9" cy="8" r="4" />
+              <path d="M2 21a7 7 0 0 1 14 0" />
+              <path d="M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3" /></svg
+            ><span>Freunde</span></a
+          >
+          <a href="#klasse" id="tabC"
+            ><svg viewBox="0 0 24 24">
+              <path d="M22 10L12 5 2 10l10 5 10-5z" />
+              <path d="M6 12v5c3 2 9 2 12 0v-5" /></svg
+            ><span>Meine Klasse</span></a
+          >
+        </nav>
+        <div class="side-foot">
+          <button type="button" class="focus-widget" id="focusOpen">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="13" r="8" />
+              <path d="M12 9v4l2 2M9 2h6" /></svg
+            ><span id="focusLabel">Fokus-Timer</span>
+          </button>
+          <a href="#admin" id="tabAdmin" hidden
+            ><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg
+            ><span>Admin</span></a
+          >
+          <a href="#einstellungen" id="setBtn"
+            ><svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
+              /></svg
+            ><span>Einstellungen</span></a
+          >
+        </div>
+      </aside>
+      <nav class="bottombar" aria-label="Schnellnavigation">
+        <a href="#hausaufgaben" data-bottom="H"
+          ><svg viewBox="0 0 24 24">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg
+          ><span>Aufgaben</span></a
+        >
+        <a href="#stundenplan" data-bottom="S"
+          ><svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M3 9h18M3 15h18M9 3v18" /></svg
+          ><span>Plan</span></a
+        >
+        <a href="#lernkarten" data-bottom="L"
+          ><svg viewBox="0 0 24 24">
+            <rect x="2" y="7" width="15" height="13" rx="2" />
+            <path d="M7 3h13a2 2 0 0 1 2 2v11" /></svg
+          ><span>Vokabeln</span></a
+        >
+        <a href="#noten" data-bottom="N"
+          ><svg viewBox="0 0 24 24">
+            <path d="M3 3v18h18" />
+            <path d="M7 14l4-4 4 4 5-6" /></svg
+          ><span>Noten</span></a
+        >
+        <button type="button" id="bottomMore">
+          <svg viewBox="0 0 24 24">
+            <circle cx="5" cy="12" r="1.5" />
+            <circle cx="12" cy="12" r="1.5" />
+            <circle cx="19" cy="12" r="1.5" /></svg
+          ><span>Mehr</span>
+        </button>
+      </nav>
+      <main>
+        <section id="vN" hidden>
+          <div class="hero">
+            <div>
+              <p class="date">Dein Überblick</p>
+              <h1>Noten</h1>
+              <p class="sum">Behalte deine Noten und deinen Durchschnitt pro Fach im Blick.</p>
+            </div>
+          </div>
+          <div class="card grade-summary" id="gradeSummary"></div>
+          <div class="section-bar">
+            <h2>Noten</h2>
+            <button type="button" class="btn" id="toggleGradeForm" aria-expanded="false" aria-controls="gradeForm">
+              + Neue Note
+            </button>
+          </div>
+          <form id="gradeForm" class="card grade-form" hidden>
+            <h2>Neue Note eintragen</h2>
+            <div>
+              <label for="gradeSubject">Fach</label
+              ><input id="gradeSubject" required maxlength="30" list="gradeSubjects" placeholder="Mathe" /><datalist
+                id="gradeSubjects"
+              ></datalist>
+            </div>
+            <div>
+              <label for="gradeValue">Note (1,0–6,0)</label
+              ><input id="gradeValue" type="number" min="1" max="6" step="0.1" required placeholder="2,0" />
+            </div>
+            <div>
+              <label for="gradeType">Art</label
+              ><select id="gradeType">
+                <option>Schulaufgabe</option>
+                <option>Stegreifaufgabe</option>
+                <option>Test</option>
+                <option>Mündlich</option>
+                <option>Referat</option>
+                <option>Sonstiges</option>
+              </select>
+            </div>
+            <div>
+              <label for="gradeWeight">Gewichtung</label
+              ><select id="gradeWeight">
+                <option value="1">Einfach</option>
+                <option value="2">Doppelt</option>
+                <option value="3">Dreifach</option>
+              </select>
+            </div>
+            <div><label for="gradeDate">Datum</label><input id="gradeDate" type="date" required /></div>
+            <div class="wide">
+              <label for="gradeNote">Bemerkung (optional)</label
+              ><input id="gradeNote" maxlength="120" placeholder="z. B. Kapitel 3" />
+            </div>
+            <button class="btn add" type="submit">Note speichern</button>
+            <p id="gradeMsg" class="wide sum" role="status"></p>
+          </form>
+          <div class="card">
+            <div class="grade-list-head">
+              <h2>Deine Noten</h2>
+              <select id="gradeFilter" aria-label="Nach Fach filtern">
+                <option value="Alle">Alle Fächer</option>
+              </select>
+            </div>
+            <div id="gradeList" class="grade-list"></div>
+          </div>
+        </section>
+        <section id="vH">
+          <div class="hero">
+            <div>
+              <p class="date" id="today"></p>
+              <h1>Hausaufgaben</h1>
+              <p class="sum" id="sum"></p>
+            </div>
+            <svg class="ring" viewBox="0 0 80 80" role="img" aria-label="Anteil erledigt">
+              <circle class="r0" cx="40" cy="40" r="34" />
+              <circle class="r1" id="ring" cx="40" cy="40" r="34" transform="rotate(-90 40 40)" />
+              <text id="pct" x="40" y="46" text-anchor="middle">0%</text>
+            </svg>
+          </div>
+          <section class="card daily-dashboard" id="dailyDashboard" aria-live="polite">
+            <h2>Dein Schultag</h2>
+            <p class="sum" id="dashboardDate"></p>
+            <div class="dashboard-grid">
+              <div>
+                <strong>Nächste Stunde</strong>
+                <p id="dashboardNext" class="sum">Wird geladen …</p>
+              </div>
+              <div>
+                <strong>Heute im Stundenplan</strong>
+                <div id="dashboardLessons" class="dashboard-list"></div>
+              </div>
+              <div class="wide">
+                <strong>Offene Aufgaben</strong>
+                <div id="dashboardHomework" class="dashboard-list"></div>
+              </div>
+            </div>
+          </section>
+          <div class="section-bar">
+            <h2>Meine Aufgaben</h2>
+            <button type="button" class="btn" id="toggleTaskForm" aria-expanded="false" aria-controls="form">
+              + Neue Aufgabe
+            </button>
+          </div>
+          <form id="form" class="card" hidden>
+            <h2 class="wide">Neue Aufgabe</h2>
+            <div class="subject-entry">
+              <label for="subj">Fach</label
+              ><input
+                id="subj"
+                list="subjectOptions"
+                required
+                maxlength="30"
+                placeholder="Mathe"
+                autocomplete="off"
+              /><datalist id="subjectOptions"></datalist><small id="subjectHint" class="hint"></small>
+            </div>
+            <div><label for="due">Fällig am</label><input id="due" type="date" required /></div>
+            <div class="wide">
+              <label for="task">Aufgabe</label
+              ><input id="task" required maxlength="120" placeholder="Seite 54, Aufgabe 3 bis 6" />
+            </div>
+            <div class="wide">
+              <label for="pic">Fotos (optional, bis zu 4)</label
+              ><input id="pic" type="file" accept="image/*" multiple />
+              <div class="pending" id="pending"></div>
+            </div>
+            <button class="btn add" type="submit">Aufgabe speichern</button>
+          </form>
+          <div class="chips" id="chips" role="group" aria-label="Nach Fach filtern"></div>
+          <ul id="list"></ul>
+        </section>
+        <section id="vK" hidden>
+          <div class="hero">
+            <div>
+              <p class="date">Alle Termine auf einen Blick</p>
+              <h1>Kalender</h1>
+              <p class="sum">
+                Deine persönlichen und Klassen-Hausaufgaben sowie deinen Unterricht nach Tagen sortiert.
+              </p>
+            </div>
+          </div>
+          <div class="card calendar-card">
+            <div class="calendar-toolbar">
+              <button class="btn ghost" id="calPrev" type="button" aria-label="Vorheriger Monat">‹</button>
+              <h2 id="calMonth"></h2>
+              <button class="btn ghost" id="calNext" type="button" aria-label="Nächster Monat">›</button
+              ><button class="btn ghost" id="calToday" type="button">Heute</button>
+            </div>
+            <div class="calendar-grid" id="calGrid"></div>
+          </div>
+          <div class="card calendar-day-card">
+            <h2 id="calDayTitle">Termine</h2>
+            <div id="calDayItems" class="dashboard-list"></div>
+          </div>
+        </section>
+        <section id="vS" hidden>
+          <div class="hero">
+            <div>
+              <p class="date">Deine Woche</p>
+              <h1>Stundenplan</h1>
+              <p class="sum">
+                Trag die einzelnen Stunden ein. Beginn 8:00 Uhr, Ende 16:10 Uhr. Eine Stunde dauert 45 Minuten. Nach der
+                2. und 4. Stunde sind 15 Minuten Pause, nach der 6. Stunde 10 Minuten. Nach der 8. Stunde geht es direkt
+                weiter.
+              </p>
+            </div>
+          </div>
+          <div class="card timetable-card">
+            <h2>Wochenübersicht</h2>
+            <p class="sum">Beginn ist um 8:00 Uhr. Tippe auf ein Feld, um die Stunde einzutragen oder zu bearbeiten.</p>
+            <div class="schedule-scroll"><div id="scheduleGrid"></div></div>
+          </div>
+          <form id="scheduleForm" class="card schedule-form">
+            <h2>Stunde bearbeiten</h2>
+            <div class="schedule-fields">
+              <div>
+                <label for="scheduleDay">Wochentag</label
+                ><select id="scheduleDay"></select>
+              </div>
+              <div>
+                <label for="schedulePeriod">Stunde</label
+                ><select id="schedulePeriod"></select>
+              </div>
+              <div>
+                <label for="scheduleSubject">Fach</label
+                ><input id="scheduleSubject" required maxlength="50" placeholder="Mathematik" />
+              </div>
+              <div>
+                <label for="scheduleTeacher">Lehrkraft</label
+                ><input id="scheduleTeacher" maxlength="50" placeholder="Frau Müller" />
+              </div>
+              <div>
+                <label for="scheduleRoom">Raum</label><input id="scheduleRoom" maxlength="20" placeholder="B204" />
+              </div>
+            </div>
+            <div class="acts">
+              <button class="btn" type="submit">Stunde speichern</button
+              ><button class="btn ghost" id="scheduleDelete" type="button">Stunde entfernen</button>
+            </div>
+          </form>
+        </section>
+        <section id="vF" hidden>
+          <div class="hero">
+            <div>
+              <p class="date">Gemeinsam lernen</p>
+              <h1>Freunde</h1>
+              <p class="sum">Freunde sehen deine Aufgaben, Fächer, Fristen und Fotos, aber nicht deinen Stundenplan.</p>
+            </div>
+          </div>
+          <form id="frForm" class="card">
+            <h2 class="wide">Freund hinzufügen</h2>
+            <div class="wide">
+              <label for="fn">Benutzername deines Freundes</label
+              ><input id="fn" required maxlength="30" autocomplete="off" />
+            </div>
+            <button class="btn add" type="submit">Anfrage senden</button>
+            <p id="fMsg" class="wide" style="margin: 0"></p>
+          </form>
+          <div class="card" id="fView" hidden></div>
+          <div id="frList"></div>
+        </section>
+        <section id="vC" hidden>
+          <div class="hero">
+            <div>
+              <p class="date">Zusammen lernen</p>
+              <h1>Meine Klasse</h1>
+              <p class="sum">Tritt deiner Klasse bei und teilt Hausaufgaben und Stundenplan an einem Ort.</p>
+            </div>
+          </div>
+          <div class="class-start">
+            <form id="classJoinForm" class="card">
+              <h2 class="wide">Mit Beitrittscode beitreten</h2>
+              <div class="wide">
+                <label for="classCodeInput">Beitrittscode</label
+                ><input
+                  id="classCodeInput"
+                  required
+                  maxlength="8"
+                  placeholder="z. B. K7M4Q2PD"
+                  autocapitalize="characters"
+                  autocomplete="off"
+                />
+              </div>
+              <button class="btn add" type="submit">Klasse beitreten</button>
+              <p id="classJoinMsg" class="wide class-msg" role="status"></p>
+            </form>
+            <form id="classCreateForm" class="card">
+              <h2 class="wide">Neue Klasse erstellen</h2>
+              <div class="wide">
+                <label for="classNameInput">Klassenname</label
+                ><input id="classNameInput" required maxlength="40" placeholder="z. B. 8b · Frau Meier" />
+              </div>
+              <button class="btn add" type="submit">Klasse erstellen</button>
+              <p class="wide class-hint">Du erhältst einen Code zum Teilen.</p>
+            </form>
+          </div>
+          <div id="classCards" class="class-cards"></div>
+          <div id="classWorkspace" class="class-workspace" hidden>
+            <div class="card class-heading">
+              <div>
+                <p class="date">Gemeinsam für</p>
+                <h2 id="classTitle"></h2>
+                <p class="sum" id="classMeta"></p>
+              </div>
+              <button class="btn ghost out" id="classBack" type="button">Alle Klassen</button>
+            </div>
+            <div class="card">
+              <h2>Wer ist dabei?</h2>
+              <div id="classMembers" class="member-chips"></div>
+            </div>
+            <div class="class-columns">
+              <div>
+                <form id="classTaskForm" class="card">
+                  <h2 class="wide">Hausaufgabe teilen</h2>
+                  <div>
+                    <label for="classSubj">Fach</label
+                    ><input id="classSubj" required maxlength="30" placeholder="Mathe" />
+                  </div>
+                  <div><label for="classDue">Fällig am</label><input id="classDue" type="date" required /></div>
+                  <div class="wide">
+                    <label for="classTaskText">Aufgabe</label
+                    ><input id="classTaskText" required maxlength="120" placeholder="Seite 54, Aufgabe 3 bis 6" />
+                  </div>
+                  <div class="wide">
+                    <label for="classPic">Fotos (optional, bis zu 4)</label
+                    ><input id="classPic" type="file" accept="image/*" multiple />
+                    <div class="pending" id="classPending"></div>
+                  </div>
+                  <button class="btn add" type="submit">Mit der Klasse teilen</button>
+                </form>
+                <div class="card">
+                  <h2>Geteilte Hausaufgaben</h2>
+                  <ul id="classTasks" class="class-tasks"></ul>
+                </div>
+              </div>
+            </div>
+            <div class="card timetable-card">
+              <h2>Stundenplan der Klasse</h2>
+              <p class="sum">
+                Beginn 8:00 Uhr · Ende 16:10 Uhr · 45 Minuten pro Stunde. Nach der 2. und 4. Stunde 15 Minuten Pause,
+                nach der 6. Stunde 10 Minuten. Nach der 8. Stunde keine Pause.
+              </p>
+              <div class="schedule-scroll"><div id="classScheduleGrid"></div></div>
+              <button class="btn out" id="applyClassSchedule" type="button">Stundenplan übernehmen</button>
+              <form id="classScheduleForm" class="schedule-form">
+                <h3>Stunde bearbeiten</h3>
+                <div class="schedule-fields">
+                  <div>
+                    <label for="classScheduleDay">Wochentag</label
+                    ><select id="classScheduleDay"></select>
+                  </div>
+                  <div>
+                    <label for="classSchedulePeriod">Stunde</label
+                    ><select id="classSchedulePeriod"></select>
+                  </div>
+                  <div>
+                    <label for="classScheduleSubject">Fach</label
+                    ><input id="classScheduleSubject" required maxlength="50" placeholder="Mathematik" />
+                  </div>
+                  <div>
+                    <label for="classScheduleTeacher">Lehrkraft</label
+                    ><input id="classScheduleTeacher" maxlength="50" placeholder="Frau Müller" />
+                  </div>
+                  <div>
+                    <label for="classScheduleRoom">Raum</label
+                    ><input id="classScheduleRoom" maxlength="20" placeholder="B204" />
+                  </div>
+                </div>
+                <div class="acts">
+                  <button class="btn" type="submit">Stunde mit der Klasse teilen</button
+                  ><button class="btn ghost" id="classScheduleDelete" type="button">Stunde entfernen</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+        <section id="vE" hidden>
+          <div class="hero">
+            <div>
+              <p class="date">Dein Konto</p>
+              <h1>Einstellungen</h1>
+            </div>
+          </div>
+          <div class="card preferences-card">
+            <h2>Ansicht</h2>
+            <div class="preferences-grid">
+              <div>
+                <label for="startPage">Startseite</label
+                ><select id="startPage">
+                  <option value="home">Hausaufgaben</option>
+                  <option value="schedule">Stundenplan</option>
+                </select>
+              </div>
+              <div>
+                <label for="paletteSelect">Farbschema</label
+                ><select id="paletteSelect">
+                  <option value="green">Grün</option>
+                  <option value="blue">Blau</option>
+                  <option value="bluegreen">Blaugrün</option>
+                  <option value="mono">Schwarz-Weiß</option>
+                </select>
+              </div>
+              <label class="sw" for="compactSchedule"
+                ><input type="checkbox" id="compactSchedule" /><span>Stundenplan kompakt anzeigen</span></label
+              >
+              <div>
+                <label for="accentColor">Akzentfarbe</label>
+                <div class="color-control">
+                  <input id="accentColor" type="color" value="#286b4b" /><button
+                    class="btn ghost"
+                    id="resetAccent"
+                    type="button"
+                  >
+                    Zurücksetzen
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p class="sum" id="appearanceNote">
+              Deine Ansichtseinstellungen werden auf diesem Gerät gespeichert. Die Startseite gilt beim nächsten Öffnen.
+            </p>
+          </div>
+          <div class="card preferences-card">
+            <h2>Erinnerungen</h2>
+            <label class="sw" for="remindersEnabled"
+              ><input type="checkbox" id="remindersEnabled" /><span>Erinnerungen aktivieren</span></label
+            >
+            <fieldset id="reminderOptions" class="reminder-options" disabled>
+              <label class="sw" for="lessonReminder"
+                ><input type="checkbox" id="lessonReminder" checked /><span
+                  >Vor der nächsten Stunde erinnern</span
+                ></label
+              >
+              <div>
+                <label for="lessonLead">Vorlaufzeit</label
+                ><select id="lessonLead">
+                  <option value="5">5 Minuten</option>
+                  <option value="10" selected>10 Minuten</option>
+                  <option value="15">15 Minuten</option>
+                  <option value="30">30 Minuten</option>
+                </select>
+              </div>
+              <label class="sw" for="homeworkReminder"
+                ><input type="checkbox" id="homeworkReminder" checked /><span
+                  >Am Vortag fälliger Aufgaben erinnern (18 Uhr)</span
+                ></label
+              >
+            </fieldset>
+            <p class="sum" id="reminderStatus" role="status"></p>
+            <p class="sum">
+              Benachrichtigungen erscheinen, solange SchulPilot im Browser oder als App geöffnet ist. Beim Aktivieren
+              fragt der Browser nach deiner Erlaubnis.
+            </p>
+          </div>
+          <div class="card">
+            <h2>Privatsphäre</h2>
+            <label class="sw" for="shareCb"
+              ><input type="checkbox" id="shareCb" /><span>Freunde dürfen meine Hausaufgaben sehen</span></label
+            >
+            <p class="sum" id="shareMsg">
+              Wenn du das ausschaltest, sehen deine Freunde nichts von deinen Aufgaben und Fotos. Eure Freundschaft
+              bleibt bestehen.
+            </p>
+          </div>
+          <div class="card">
+            <h2>Konto</h2>
+            <p class="sum" style="margin: 0 0 14px">Angemeldet als <b id="meName"></b></p>
+            <button class="btn ghost out" id="out" type="button">Abmelden</button>
+            <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line)">
+              <h3>Account löschen</h3>
+              <p class="sum">
+                Dein Account und deine persönlichen Daten werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig
+                gemacht werden.
+              </p>
+              <button
+                class="del"
+                id="deleteAccount"
+                type="button"
+                style="color: var(--late); border-color: var(--late)"
+              >
+                Account endgültig löschen
+              </button>
+            </div>
+          </div>
+        </section>
 
-<div id="app" hidden>
-<header class="topbar"><button type="button" class="icon-btn" id="navOpen" aria-label="Menü öffnen" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="brand" href="#hausaufgaben"><img src="/icons/icon-192.png" alt=""><span>SchulPilot</span></a><button type="button" class="icon-btn" data-open-palette aria-label="Schnellsuche öffnen"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button></header>
-<div class="scrim" id="navScrim" hidden></div>
-<aside class="sidebar" id="sidebar" aria-label="Hauptnavigation">
-<a class="brand" href="#hausaufgaben"><img src="/icons/icon-192.png" alt=""><span>SchulPilot</span></a>
-<button type="button" class="search-trigger" data-open-palette><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Suchen</span><kbd>Strg K</kbd></button>
-<nav class="side-nav">
-<p class="side-label">Alltag</p>
-<a href="#hausaufgaben" id="tabH"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Hausaufgaben</span><b class="nav-count" id="navCountH" hidden></b></a>
-<a href="#kalender" id="tabK"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Kalender</span></a>
-<a href="#stundenplan" id="tabS"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg><span>Stundenplan</span></a>
-<a href="#noten" id="tabN"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg><span>Noten</span></a>
-<a href="#arbeiten" id="tabE"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Klassenarbeiten</span></a>
-<p class="side-label">Lernen</p>
-<a href="#lernen" id="tabA"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg><span>Lernassistent</span></a>
-<a href="#lernplan" id="tabP"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Lernplan</span></a>
-<a href="#lernkarten" id="tabL"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="15" height="13" rx="2"/><path d="M7 3h13a2 2 0 0 1 2 2v11"/></svg><span>Vokabeltrainer</span></a>
-<a href="#schulheft" id="tabB"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Schulheft</span></a>
-<a href="#fortschritt" id="tabX"><svg viewBox="0 0 24 24"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg><span>Fortschritt</span></a>
-<p class="side-label">Werkzeuge</p>
-<a href="#text-zu-handschrift" id="tabT"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Text zu Handschrift</span></a>
-<a href="#bildgenerator" id="tabI"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>Bildgenerator</span></a>
-<p class="side-label">Gemeinsam</p>
-<a href="#freunde" id="tabF"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/></svg><span>Freunde</span></a>
-<a href="#klasse" id="tabC"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span>Meine Klasse</span></a>
-</nav>
-<div class="side-foot">
-<button type="button" class="focus-widget" id="focusOpen"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span id="focusLabel">Fokus-Timer</span></button>
-<a href="#admin" id="tabAdmin" hidden><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Admin</span></a>
-<a href="#einstellungen" id="setBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Einstellungen</span></a>
-</div>
-</aside>
-<nav class="bottombar" aria-label="Schnellnavigation">
-<a href="#hausaufgaben" data-bottom="H"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Aufgaben</span></a>
-<a href="#stundenplan" data-bottom="S"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg><span>Plan</span></a>
-<a href="#lernkarten" data-bottom="L"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="15" height="13" rx="2"/><path d="M7 3h13a2 2 0 0 1 2 2v11"/></svg><span>Vokabeln</span></a>
-<a href="#noten" data-bottom="N"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg><span>Noten</span></a>
-<button type="button" id="bottomMore"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Mehr</span></button>
-</nav>
-<main>
-<section id="vN" hidden><div class="hero"><div><p class="date">Dein Überblick</p><h1>Noten</h1><p class="sum">Behalte deine Noten und deinen Durchschnitt pro Fach im Blick.</p></div></div><div class="card grade-summary" id="gradeSummary"></div><div class="section-bar"><h2>Noten</h2><button type="button" class="btn" id="toggleGradeForm" aria-expanded="false" aria-controls="gradeForm">+ Neue Note</button></div><form id="gradeForm" class="card grade-form" hidden><h2>Neue Note eintragen</h2><div><label for="gradeSubject">Fach</label><input id="gradeSubject" required maxlength="30" list="gradeSubjects" placeholder="Mathe"><datalist id="gradeSubjects"></datalist></div><div><label for="gradeValue">Note (1,0–6,0)</label><input id="gradeValue" type="number" min="1" max="6" step="0.1" required placeholder="2,0"></div><div><label for="gradeType">Art</label><select id="gradeType"><option>Schulaufgabe</option><option>Stegreifaufgabe</option><option>Test</option><option>Mündlich</option><option>Referat</option><option>Sonstiges</option></select></div><div><label for="gradeWeight">Gewichtung</label><select id="gradeWeight"><option value="1">Einfach</option><option value="2">Doppelt</option><option value="3">Dreifach</option></select></div><div><label for="gradeDate">Datum</label><input id="gradeDate" type="date" required></div><div class="wide"><label for="gradeNote">Bemerkung (optional)</label><input id="gradeNote" maxlength="120" placeholder="z. B. Kapitel 3"></div><button class="btn add" type="submit">Note speichern</button><p id="gradeMsg" class="wide sum" role="status"></p></form><div class="card"><div class="grade-list-head"><h2>Deine Noten</h2><select id="gradeFilter" aria-label="Nach Fach filtern"><option value="Alle">Alle Fächer</option></select></div><div id="gradeList" class="grade-list"></div></div></section><section id="vH">
-<div class="hero">
-<div><p class="date" id="today"></p><h1>Hausaufgaben</h1><p class="sum" id="sum"></p></div>
-<svg class="ring" viewBox="0 0 80 80" role="img" aria-label="Anteil erledigt"><circle class="r0" cx="40" cy="40" r="34"/><circle class="r1" id="ring" cx="40" cy="40" r="34" transform="rotate(-90 40 40)"/><text id="pct" x="40" y="46" text-anchor="middle">0%</text></svg>
-</div>
-<section class="card daily-dashboard" id="dailyDashboard" aria-live="polite"><h2>Dein Schultag</h2><p class="sum" id="dashboardDate"></p><div class="dashboard-grid"><div><strong>Nächste Stunde</strong><p id="dashboardNext" class="sum">Wird geladen …</p></div><div><strong>Heute im Stundenplan</strong><div id="dashboardLessons" class="dashboard-list"></div></div><div class="wide"><strong>Offene Aufgaben</strong><div id="dashboardHomework" class="dashboard-list"></div></div></div></section>
-<div class="section-bar"><h2>Meine Aufgaben</h2><button type="button" class="btn" id="toggleTaskForm" aria-expanded="false" aria-controls="form">+ Neue Aufgabe</button></div>
-<form id="form" class="card" hidden>
-<h2 class="wide">Neue Aufgabe</h2>
-<div class="subject-entry"><label for="subj">Fach</label><input id="subj" list="subjectOptions" required maxlength="30" placeholder="Mathe" autocomplete="off"><datalist id="subjectOptions"></datalist><small id="subjectHint" class="hint"></small></div>
-<div><label for="due">Fällig am</label><input id="due" type="date" required></div>
-<div class="wide"><label for="task">Aufgabe</label><input id="task" required maxlength="120" placeholder="Seite 54, Aufgabe 3 bis 6"></div>
-<div class="wide"><label for="pic">Fotos (optional, bis zu 4)</label><input id="pic" type="file" accept="image/*" multiple><div class="pending" id="pending"></div></div>
-<button class="btn add" type="submit">Aufgabe speichern</button>
-</form>
-<div class="chips" id="chips" role="group" aria-label="Nach Fach filtern"></div>
-<ul id="list"></ul>
-</section>
-<section id="vK" hidden><div class="hero"><div><p class="date">Alle Termine auf einen Blick</p><h1>Kalender</h1><p class="sum">Deine persönlichen und Klassen-Hausaufgaben sowie deinen Unterricht nach Tagen sortiert.</p></div></div><div class="card calendar-card"><div class="calendar-toolbar"><button class="btn ghost" id="calPrev" type="button" aria-label="Vorheriger Monat">‹</button><h2 id="calMonth"></h2><button class="btn ghost" id="calNext" type="button" aria-label="Nächster Monat">›</button><button class="btn ghost" id="calToday" type="button">Heute</button></div><div class="calendar-grid" id="calGrid"></div></div><div class="card calendar-day-card"><h2 id="calDayTitle">Termine</h2><div id="calDayItems" class="dashboard-list"></div></div></section><section id="vS" hidden><div class="hero"><div><p class="date">Deine Woche</p><h1>Stundenplan</h1><p class="sum">Trag die einzelnen Stunden ein. Beginn 8:00 Uhr, Ende 16:10 Uhr. Eine Stunde dauert 45 Minuten. Nach der 2. und 4. Stunde sind 15 Minuten Pause, nach der 6. Stunde 10 Minuten. Nach der 8. Stunde geht es direkt weiter.</p></div></div><div class="card timetable-card"><h2>Wochenübersicht</h2><p class="sum">Beginn ist um 8:00 Uhr. Tippe auf ein Feld, um die Stunde einzutragen oder zu bearbeiten.</p><div class="schedule-scroll"><div id="scheduleGrid"></div></div></div><form id="scheduleForm" class="card schedule-form"><h2>Stunde bearbeiten</h2><div class="schedule-fields"><div><label for="scheduleDay">Wochentag</label><select id="scheduleDay"></select></div><div><label for="schedulePeriod">Stunde</label><select id="schedulePeriod"></select></div><div><label for="scheduleSubject">Fach</label><input id="scheduleSubject" required maxlength="50" placeholder="Mathematik"></div><div><label for="scheduleTeacher">Lehrkraft</label><input id="scheduleTeacher" maxlength="50" placeholder="Frau Müller"></div><div><label for="scheduleRoom">Raum</label><input id="scheduleRoom" maxlength="20" placeholder="B204"></div></div><div class="acts"><button class="btn" type="submit">Stunde speichern</button><button class="btn ghost" id="scheduleDelete" type="button">Stunde entfernen</button></div></form></section><section id="vF" hidden><div class="hero"><div><p class="date">Gemeinsam lernen</p><h1>Freunde</h1><p class="sum">Freunde sehen deine Aufgaben, Fächer, Fristen und Fotos, aber nicht deinen Stundenplan.</p></div></div><form id="frForm" class="card"><h2 class="wide">Freund hinzufügen</h2><div class="wide"><label for="fn">Benutzername deines Freundes</label><input id="fn" required maxlength="30" autocomplete="off"></div><button class="btn add" type="submit">Anfrage senden</button><p id="fMsg" class="wide" style="margin:0"></p></form><div class="card" id="fView" hidden></div><div id="frList"></div></section><section id="vC" hidden><div class="hero"><div><p class="date">Zusammen lernen</p><h1>Meine Klasse</h1><p class="sum">Tritt deiner Klasse bei und teilt Hausaufgaben und Stundenplan an einem Ort.</p></div></div><div class="class-start"><form id="classJoinForm" class="card"><h2 class="wide">Mit Beitrittscode beitreten</h2><div class="wide"><label for="classCodeInput">Beitrittscode</label><input id="classCodeInput" required maxlength="8" placeholder="z. B. K7M4Q2PD" autocapitalize="characters" autocomplete="off"></div><button class="btn add" type="submit">Klasse beitreten</button><p id="classJoinMsg" class="wide class-msg" role="status"></p></form><form id="classCreateForm" class="card"><h2 class="wide">Neue Klasse erstellen</h2><div class="wide"><label for="classNameInput">Klassenname</label><input id="classNameInput" required maxlength="40" placeholder="z. B. 8b · Frau Meier"></div><button class="btn add" type="submit">Klasse erstellen</button><p class="wide class-hint">Du erhältst einen Code zum Teilen.</p></form></div><div id="classCards" class="class-cards"></div><div id="classWorkspace" class="class-workspace" hidden><div class="card class-heading"><div><p class="date">Gemeinsam für</p><h2 id="classTitle"></h2><p class="sum" id="classMeta"></p></div><button class="btn ghost out" id="classBack" type="button">Alle Klassen</button></div><div class="card"><h2>Wer ist dabei?</h2><div id="classMembers" class="member-chips"></div></div><div class="class-columns"><div><form id="classTaskForm" class="card"><h2 class="wide">Hausaufgabe teilen</h2><div><label for="classSubj">Fach</label><input id="classSubj" required maxlength="30" placeholder="Mathe"></div><div><label for="classDue">Fällig am</label><input id="classDue" type="date" required></div><div class="wide"><label for="classTaskText">Aufgabe</label><input id="classTaskText" required maxlength="120" placeholder="Seite 54, Aufgabe 3 bis 6"></div><div class="wide"><label for="classPic">Fotos (optional, bis zu 4)</label><input id="classPic" type="file" accept="image/*" multiple><div class="pending" id="classPending"></div></div><button class="btn add" type="submit">Mit der Klasse teilen</button></form><div class="card"><h2>Geteilte Hausaufgaben</h2><ul id="classTasks" class="class-tasks"></ul></div></div></div><div class="card timetable-card"><h2>Stundenplan der Klasse</h2><p class="sum">Beginn 8:00 Uhr · Ende 16:10 Uhr · 45 Minuten pro Stunde. Nach der 2. und 4. Stunde 15 Minuten Pause, nach der 6. Stunde 10 Minuten. Nach der 8. Stunde keine Pause.</p><div class="schedule-scroll"><div id="classScheduleGrid"></div></div><button class="btn out" id="applyClassSchedule" type="button">Stundenplan übernehmen</button><form id="classScheduleForm" class="schedule-form"><h3>Stunde bearbeiten</h3><div class="schedule-fields"><div><label for="classScheduleDay">Wochentag</label><select id="classScheduleDay"></select></div><div><label for="classSchedulePeriod">Stunde</label><select id="classSchedulePeriod"></select></div><div><label for="classScheduleSubject">Fach</label><input id="classScheduleSubject" required maxlength="50" placeholder="Mathematik"></div><div><label for="classScheduleTeacher">Lehrkraft</label><input id="classScheduleTeacher" maxlength="50" placeholder="Frau Müller"></div><div><label for="classScheduleRoom">Raum</label><input id="classScheduleRoom" maxlength="20" placeholder="B204"></div></div><div class="acts"><button class="btn" type="submit">Stunde mit der Klasse teilen</button><button class="btn ghost" id="classScheduleDelete" type="button">Stunde entfernen</button></div></form></div></div></section><section id="vE" hidden><div class="hero"><div><p class="date">Dein Konto</p><h1>Einstellungen</h1></div></div><div class="card preferences-card"><h2>Ansicht</h2><div class="preferences-grid"><div><label for="startPage">Startseite</label><select id="startPage"><option value="home">Hausaufgaben</option><option value="schedule">Stundenplan</option></select></div><div><label for="paletteSelect">Farbschema</label><select id="paletteSelect"><option value="green">Grün</option><option value="blue">Blau</option><option value="bluegreen">Blaugrün</option><option value="mono">Schwarz-Weiß</option></select></div><label class="sw" for="compactSchedule"><input type="checkbox" id="compactSchedule"><span>Stundenplan kompakt anzeigen</span></label><div><label for="accentColor">Akzentfarbe</label><div class="color-control"><input id="accentColor" type="color" value="#286b4b"><button class="btn ghost" id="resetAccent" type="button">Zurücksetzen</button></div></div></div><p class="sum" id="appearanceNote">Deine Ansichtseinstellungen werden auf diesem Gerät gespeichert. Die Startseite gilt beim nächsten Öffnen.</p></div><div class="card preferences-card"><h2>Erinnerungen</h2><label class="sw" for="remindersEnabled"><input type="checkbox" id="remindersEnabled"><span>Erinnerungen aktivieren</span></label><fieldset id="reminderOptions" class="reminder-options" disabled><label class="sw" for="lessonReminder"><input type="checkbox" id="lessonReminder" checked><span>Vor der nächsten Stunde erinnern</span></label><div><label for="lessonLead">Vorlaufzeit</label><select id="lessonLead"><option value="5">5 Minuten</option><option value="10" selected>10 Minuten</option><option value="15">15 Minuten</option><option value="30">30 Minuten</option></select></div><label class="sw" for="homeworkReminder"><input type="checkbox" id="homeworkReminder" checked><span>Am Vortag fälliger Aufgaben erinnern (18 Uhr)</span></label></fieldset><p class="sum" id="reminderStatus" role="status"></p><p class="sum">Benachrichtigungen erscheinen, solange SchulPilot im Browser oder als App geöffnet ist. Beim Aktivieren fragt der Browser nach deiner Erlaubnis.</p></div><div class="card"><h2>Privatsphäre</h2><label class="sw" for="shareCb"><input type="checkbox" id="shareCb"><span>Freunde dürfen meine Hausaufgaben sehen</span></label><p class="sum" id="shareMsg">Wenn du das ausschaltest, sehen deine Freunde nichts von deinen Aufgaben und Fotos. Eure Freundschaft bleibt bestehen.</p></div><div class="card"><h2>Konto</h2><p class="sum" style="margin:0 0 14px">Angemeldet als <b id="meName"></b></p><button class="btn ghost out" id="out" type="button">Abmelden</button><div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><h3>Account löschen</h3><p class="sum">Dein Account und deine persönlichen Daten werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</p><button class="del" id="deleteAccount" type="button" style="color:var(--late);border-color:var(--late)">Account endgültig löschen</button></div></div>
-</section>
+        <section id="vI" hidden>
+          <div class="sp2-hero">
+            <div>
+              <p class="sp2-kicker">Kreativ mit KI</p>
+              <h1>Bildgenerator</h1>
+              <p class="sum">Beschreibe dein Motiv und erstelle ein eigenes Bild.</p>
+            </div>
+            <span class="sp2-pill">KI-Bildstudio</span>
+          </div>
+          <div class="sp2-grid">
+            <form id="spImageForm" class="sp2-card sp2-form">
+              <h2>Dein Bild erstellen</h2>
+              <div>
+                <label for="spImagePrompt">Bildbeschreibung</label
+                ><textarea
+                  id="spImagePrompt"
+                  maxlength="1200"
+                  placeholder="z. B. Eine futuristische Stadt im Sonnenuntergang, detailreiche digitale Illustration …"
+                  required
+                ></textarea>
+              </div>
+              <div>
+                <label for="spImageStyle">Stil</label
+                ><select id="spImageStyle">
+                  <option value="natural">Natürlich / realistisch</option>
+                  <option value="illustration">Digitale Illustration</option>
+                  <option value="anime">Anime / Comic</option>
+                  <option value="watercolor">Aquarell</option>
+                  <option value="3d">3D-Render</option>
+                  <option value="pixel">Pixel-Art</option>
+                </select>
+              </div>
+              <div>
+                <label for="spImageModel">Bildmodell</label
+                ><select id="spImageModel">
+                  <option value="@cf/black-forest-labs/flux-1-schnell">FLUX.1 Schnell · ca. 58 Neurons</option>
+                  <option value="@cf/black-forest-labs/flux-2-klein-9b">FLUX.2 Klein 9B</option>
+                  <option value="@cf/black-forest-labs/flux-2-dev">FLUX.2 Dev · ca. 600 Neurons</option>
+                  <option value="@cf/leonardo/lucid-origin">Leonardo Lucid Origin · Premium · ca. 2.7k Neurons</option>
+                </select>
+                <p class="sp2-muted">
+                  Schnell für normale Bilder, Klein 4B für Details, Dev für hochwertige Motive und Lucid Origin für
+                  starke Prompt-Treue, Poster und gut lesbare Schrift.
+                </p>
+              </div>
+              <button class="btn add" id="spImageGenerate" type="submit">Bild generieren</button>
+              <p class="sp2-muted">
+                Die Erstellung kann einen Moment dauern. Bitte nutze nur Bildbeschreibungen, die du verwenden darfst.
+              </p>
+            </form>
+            <div class="sp2-card">
+              <h2>Dein Ergebnis</h2>
+              <p class="sp2-muted" id="spImageStatus" aria-live="polite">Hier erscheint dein generiertes Bild.</p>
+              <img
+                id="spImageResult"
+                alt="Von SchoolPilot generiertes Bild"
+                hidden
+                style="width: 100%; height: auto; border-radius: 16px"
+              />
+              <div class="sp2-actions" style="margin-top: 12px">
+                <a class="btn ghost" id="spImageDownload" hidden download="schoolpilot-bild.png">Bild speichern</a>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="vA" hidden>
+          <p id="sp2SyncStatus" class="sp2-muted">Deine Lerninhalte werden mit deinem Konto synchronisiert.</p>
+          <div class="sp2-hero">
+            <div>
+              <p class="sp2-kicker">SchoolPilot 2.0</p>
+              <h1>Lernassistent</h1>
+              <p class="sum">
+                Lerne mit deinen Hefteinträgen, Fotos, PDFs oder eigenen Texten: erklären, üben, zusammenfassen,
+                Lernplan oder Lernkarten.
+              </p>
+            </div>
+            <span class="sp2-pill">KI-gestützt</span>
+          </div>
+          <div class="sp2-grid">
+            <div class="sp2-card">
+              <h2>Wobei brauchst du Hilfe?</h2>
+              <form id="sp2AiForm" class="sp2-form">
+                <div>
+                  <label for="sp2AiSubject">Fach</label
+                  ><input id="sp2AiSubject" maxlength="50" placeholder="z. B. Biologie" required />
+                </div>
+                <div>
+                  <label for="sp2AiTopic"
+                    >Thema oder Aufgabe <span class="sp2-muted">(optional, wenn du Material wählst)</span></label
+                  ><textarea
+                    id="sp2AiTopic"
+                    maxlength="4000"
+                    placeholder="Beschreibe, was du verstehen oder üben möchtest …"
+                  ></textarea>
+                </div>
+                <div class="sp2-material">
+                  <label for="sp2AiNote">Material aus deinem Schulheft</label
+                  ><select id="sp2AiNote"></select
+                  ><label for="sp2AiFile">Eigene Dateien (Foto, PDF, Text)</label
+                  ><input id="sp2AiFile" type="file" accept="image/*,application/pdf,.txt,.md,text/plain" multiple />
+                  <p id="sp2AiMaterialInfo" class="sp2-muted" role="status">Noch kein Material ausgewählt.</p>
+                  <button class="btn ghost" id="sp2AiMaterialClear" type="button" hidden>Material entfernen</button>
+                </div>
+                <div>
+                  <label for="sp2AiMode">Lernziel</label
+                  ><select id="sp2AiMode">
+                    <option value="explain">Thema verstehen</option>
+                    <option value="practice">Übungsfragen erstellen</option>
+                    <option value="summary">Zusammenfassung vorbereiten</option>
+                    <option value="plan">Lernplan erstellen</option>
+                    <option value="cards">Lernkarten erstellen</option>
+                  </select>
+                </div>
+                <button class="btn add" type="submit">KI-Lernhilfe erstellen</button>
+              </form>
+            </div>
+            <div class="sp2-card">
+              <h2>Antwort deines Lernassistenten</h2>
+              <p class="sp2-muted">
+                Die echte SchoolPilot-KI erstellt eine individuelle Antwort mit Erklärungen, Übungsaufgaben,
+                Zusammenfassungen oder einem Lernplan.
+              </p>
+              <div id="sp2AiOutput" class="sp2-output" aria-live="polite">Deine Lernhilfe erscheint hier.</div>
+              <p id="sp2AiStatus" class="sp2-muted" role="status"></p>
+              <div class="sp2-actions" style="margin-top: 10px">
+                <button class="btn ghost" id="sp2AiCopy" type="button">Kopieren</button
+                ><button class="btn ghost" id="sp2AiSaveNote" type="button" hidden>Als Hefteintrag speichern</button
+                ><button class="btn ghost" id="sp2AiSaveCards" type="button" hidden>Lernkarten speichern</button
+                ><button class="btn ghost" id="sp2AiDownload" type="button" hidden>Als Textdatei laden</button>
+                <button class="btn ghost" id="sp2AiPdf" type="button" hidden>Als PDF-Lernblatt laden</button>
+                <button class="btn ghost" id="sp2AiCardsPdf" type="button" hidden>Karteikarten als PDF laden</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="vB" hidden>
+          <div class="sp2-hero">
+            <div>
+              <p class="sp2-kicker">Deine Materialien</p>
+              <h1>Digitales Schulheft</h1>
+              <p class="sum">Sammle Mitschriften, Lernzettel und wichtige Merksätze nach Fach.</p>
+            </div>
+          </div>
+          <div class="sp2-grid">
+            <form id="sp2NoteForm" class="sp2-card sp2-form">
+              <h2>Neuen Eintrag erstellen</h2>
+              <div>
+                <label for="sp2NoteSubject">Fach</label
+                ><input id="sp2NoteSubject" maxlength="50" placeholder="z. B. Geschichte" required />
+              </div>
+              <div>
+                <label for="sp2NoteTitle">Titel</label
+                ><input id="sp2NoteTitle" maxlength="100" placeholder="z. B. Französische Revolution" required />
+              </div>
+              <div>
+                <label for="sp2NoteBody">Mitschrift</label
+                ><textarea id="sp2NoteBody" maxlength="12000" placeholder="Schreibe deine Notizen …"></textarea>
+              </div>
+              <div>
+                <label for="sp2NoteFiles">Bilder oder PDFs hinzufügen</label
+                ><input id="sp2NoteFiles" type="file" accept="image/*,application/pdf" multiple /><small
+                  class="sp2-muted"
+                  >Bis zu 3 Dateien pro Eintrag, jeweils maximal 1 MB. Der Text wird für die KI-Abfrage erkannt.</small
+                >
+                <p id="sp2NoteFileStatus" class="sp2-muted" aria-live="polite"></p>
+              </div>
+              <button class="btn add" type="submit">Eintrag speichern</button>
+            </form>
+            <div class="sp2-card">
+              <h2>Deine Einträge</h2>
+              <input id="sp2NoteSearch" placeholder="Einträge durchsuchen …" aria-label="Einträge durchsuchen" />
+              <div id="sp2NoteList" class="sp2-list"></div>
+            </div>
+          </div>
+          <div class="sp2-card sp2-note-quiz" id="sp2NoteQuizCard">
+            <h2>Hefteinträge abfragen</h2>
+            <p class="sp2-muted">
+              Wähle einen gespeicherten Eintrag. Die KI stellt dir Fragen dazu und bewertet deine eigenen Antworten
+              anhand deiner Mitschrift.
+            </p>
+            <div class="sp2-quiz-controls">
+              <label for="sp2NoteQuizSelect">Hefteintrag<select id="sp2NoteQuizSelect"></select></label
+              ><label for="sp2NoteQuizCount"
+                >Fragen<select id="sp2NoteQuizCount">
+                  <option value="5">5 Fragen</option>
+                  <option value="10">10 Fragen</option>
+                </select></label
+              ><button class="btn" id="sp2NoteQuizStart" type="button">Abfrage starten</button>
+            </div>
+            <p id="sp2NoteQuizStatus" class="sp2-muted" role="status"></p>
+            <div id="sp2NoteQuizSession" hidden>
+              <div class="spv-track"><span id="sp2NoteQuizProgress"></span></div>
+              <p id="sp2NoteQuizMeta" class="sp2-muted"></p>
+              <div id="sp2NoteQuizQuestion" class="sp2-quiz-question"></div>
+              <details id="sp2NoteQuizHintWrap" hidden>
+                <summary>Hinweis anzeigen</summary>
+                <p id="sp2NoteQuizHint"></p>
+              </details>
+              <label for="sp2NoteQuizAnswer">Deine Antwort</label
+              ><textarea
+                id="sp2NoteQuizAnswer"
+                rows="4"
+                maxlength="2000"
+                placeholder="Schreibe deine Antwort hier …"
+              ></textarea>
+              <div class="sp2-quiz-actions">
+                <button class="btn" id="sp2NoteQuizCheck" type="button">Antwort prüfen</button
+                ><button class="btn ghost" id="sp2NoteQuizNext" type="button" hidden>Nächste Frage</button>
+              </div>
+              <p id="sp2NoteQuizFeedback" class="sp2-quiz-feedback" hidden aria-live="polite"></p>
+            </div>
+            <div id="sp2NoteQuizDone" hidden>
+              <h3 id="sp2NoteQuizResult"></h3>
+              <button class="btn" id="sp2NoteQuizRestart" type="button">Noch einmal abfragen</button>
+            </div>
+          </div>
+        </section>
+        <section id="vP" hidden>
+          <div class="sp2-hero">
+            <div>
+              <p class="sp2-kicker">Dein persönlicher Überblick</p>
+              <h1>Intelligenter Lernplan</h1>
+              <p class="sum">
+                Ein automatisch erstellter Plan aus deinen Hausaufgaben, Klassenarbeiten und fälligen Vokabeln.
+              </p>
+            </div>
+          </div>
+          <div class="sp2-card">
+            <h2>Dein Lernstand</h2>
+            <p id="sp2PlanSummary" class="sp2-muted">Deine Lerninhalte werden ausgewertet …</p>
+          </div>
+          <div class="sp2-card" style="margin-top: 14px">
+            <h2>Heute erledigen</h2>
+            <div id="sp2PlanToday" class="sp2-list"></div>
+          </div>
+          <div class="sp2-card" style="margin-top: 14px">
+            <h2>Die nächsten 7 Tage</h2>
+            <div id="sp2PlanWeek" class="sp2-list"></div>
+          </div>
+          <p class="sp2-muted">
+            Der Plan aktualisiert sich automatisch, sobald du Aufgaben, Arbeiten oder Vokabeln änderst.
+          </p>
+        </section>
+        <section id="vX" hidden>
+          <div class="page-head">
+            <div>
+              <p class="page-kicker">Dein Überblick</p>
+              <h1>Fortschritt</h1>
+              <p class="page-sub">Wie läuft es? Hausaufgaben, Noten, Vokabeln und Lernzeit auf einen Blick.</p>
+            </div>
+          </div>
+          <div id="progressRoot"></div>
+        </section>
+        <section id="vR" hidden>
+          <div class="sp2-hero">
+            <div>
+              <p class="sp2-kicker">Gut vorbereitet</p>
+              <h1>Klassenarbeitsplaner</h1>
+              <p class="sum">Trage Prüfungen ein und behalte die verbleibende Zeit im Blick.</p>
+            </div>
+          </div>
+          <div class="sp2-grid">
+            <form id="sp2ExamForm" class="sp2-card sp2-form">
+              <h2>Arbeit eintragen</h2>
+              <div>
+                <label for="sp2ExamSubject">Fach</label
+                ><input id="sp2ExamSubject" maxlength="50" placeholder="z. B. Englisch" required />
+              </div>
+              <div>
+                <label for="sp2ExamTitle">Thema</label
+                ><input id="sp2ExamTitle" maxlength="100" placeholder="z. B. Unit 4" required />
+              </div>
+              <div><label for="sp2ExamDate">Datum</label><input id="sp2ExamDate" type="date" required /></div>
+              <div>
+                <label for="sp2ExamNotes">Was musst du lernen?</label
+                ><textarea id="sp2ExamNotes" maxlength="2000" placeholder="Kapitel, Vokabeln, Themen …"></textarea>
+              </div>
+              <button class="btn add" type="submit">Arbeit speichern</button>
+            </form>
+            <div class="sp2-card">
+              <h2>Bevorstehende Arbeiten</h2>
+              <div id="sp2ExamList" class="sp2-list"></div>
+            </div>
+          </div>
+        </section>
+        <section id="vT" hidden>
+          <div class="page-head">
+            <div>
+              <p class="page-kicker">Schreiben</p>
+              <h1>Text zu Handschrift</h1>
+              <p class="page-sub">
+                Verwandle getippten Text in eine handschriftliche DIN-A4-Seite – mit einer von über 30 Schriften oder
+                deiner eigenen Handschrift.
+              </p>
+            </div>
+          </div>
+          <div class="hw-tabs" role="tablist" aria-label="Handschrift-Bereiche">
+            <button type="button" role="tab" id="hwTabGen" aria-selected="true" aria-controls="hwPaneGen">
+              Generator
+            </button>
+            <button type="button" role="tab" id="hwTabFonts" aria-selected="false" aria-controls="hwPaneFonts">
+              Schriften entdecken
+            </button>
+            <button type="button" role="tab" id="hwTabOwn" aria-selected="false" aria-controls="hwPaneOwn">
+              Eigene Handschrift <span class="hw-badge" id="hwOwnBadge">0/30</span>
+            </button>
+          </div>
 
-<section id="vI" hidden><div class="sp2-hero"><div><p class="sp2-kicker">Kreativ mit KI</p><h1>Bildgenerator</h1><p class="sum">Beschreibe dein Motiv und erstelle ein eigenes Bild.</p></div><span class="sp2-pill">KI-Bildstudio</span></div><div class="sp2-grid"><form id="spImageForm" class="sp2-card sp2-form"><h2>Dein Bild erstellen</h2><div><label for="spImagePrompt">Bildbeschreibung</label><textarea id="spImagePrompt" maxlength="1200" placeholder="z. B. Eine futuristische Stadt im Sonnenuntergang, detailreiche digitale Illustration …" required></textarea></div><div><label for="spImageStyle">Stil</label><select id="spImageStyle"><option value="natural">Natürlich / realistisch</option><option value="illustration">Digitale Illustration</option><option value="anime">Anime / Comic</option><option value="watercolor">Aquarell</option><option value="3d">3D-Render</option><option value="pixel">Pixel-Art</option></select></div><div><label for="spImageModel">Bildmodell</label><select id="spImageModel"><option value="@cf/black-forest-labs/flux-1-schnell">FLUX.1 Schnell · ca. 58 Neurons</option><option value="@cf/black-forest-labs/flux-2-klein-9b">FLUX.2 Klein 9B</option><option value="@cf/black-forest-labs/flux-2-dev">FLUX.2 Dev · ca. 600 Neurons</option><option value="@cf/leonardo/lucid-origin">Leonardo Lucid Origin · Premium · ca. 2.7k Neurons</option></select><p class="sp2-muted">Schnell für normale Bilder, Klein 4B für Details, Dev für hochwertige Motive und Lucid Origin für starke Prompt-Treue, Poster und gut lesbare Schrift.</p></div><button class="btn add" id="spImageGenerate" type="submit">Bild generieren</button><p class="sp2-muted">Die Erstellung kann einen Moment dauern. Bitte nutze nur Bildbeschreibungen, die du verwenden darfst.</p></form><div class="sp2-card"><h2>Dein Ergebnis</h2><p class="sp2-muted" id="spImageStatus" aria-live="polite">Hier erscheint dein generiertes Bild.</p><img id="spImageResult" alt="Von SchoolPilot generiertes Bild" hidden style="width:100%;height:auto;border-radius:16px"><div class="sp2-actions" style="margin-top:12px"><a class="btn ghost" id="spImageDownload" hidden download="schoolpilot-bild.png">Bild speichern</a></div></div></div></section>
-<section id="vA" hidden><p id="sp2SyncStatus" class="sp2-muted">Deine Lerninhalte werden mit deinem Konto synchronisiert.</p><div class="sp2-hero"><div><p class="sp2-kicker">SchoolPilot 2.0</p><h1>Lernassistent</h1><p class="sum">Lerne mit deinen Hefteinträgen, Fotos, PDFs oder eigenen Texten: erklären, üben, zusammenfassen, Lernplan oder Lernkarten.</p></div><span class="sp2-pill">KI-gestützt</span></div><div class="sp2-grid"><div class="sp2-card"><h2>Wobei brauchst du Hilfe?</h2><form id="sp2AiForm" class="sp2-form"><div><label for="sp2AiSubject">Fach</label><input id="sp2AiSubject" maxlength="50" placeholder="z. B. Biologie" required></div><div><label for="sp2AiTopic">Thema oder Aufgabe <span class="sp2-muted">(optional, wenn du Material wählst)</span></label><textarea id="sp2AiTopic" maxlength="4000" placeholder="Beschreibe, was du verstehen oder üben möchtest …"></textarea></div><div class="sp2-material"><label for="sp2AiNote">Material aus deinem Schulheft</label><select id="sp2AiNote"></select><label for="sp2AiFile">Eigene Dateien (Foto, PDF, Text)</label><input id="sp2AiFile" type="file" accept="image/*,application/pdf,.txt,.md,text/plain" multiple><p id="sp2AiMaterialInfo" class="sp2-muted" role="status">Noch kein Material ausgewählt.</p><button class="btn ghost" id="sp2AiMaterialClear" type="button" hidden>Material entfernen</button></div><div><label for="sp2AiMode">Lernziel</label><select id="sp2AiMode"><option value="explain">Thema verstehen</option><option value="practice">Übungsfragen erstellen</option><option value="summary">Zusammenfassung vorbereiten</option><option value="plan">Lernplan erstellen</option><option value="cards">Lernkarten erstellen</option></select></div><button class="btn add" type="submit">KI-Lernhilfe erstellen</button></form></div><div class="sp2-card"><h2>Antwort deines Lernassistenten</h2><p class="sp2-muted">Die echte SchoolPilot-KI erstellt eine individuelle Antwort mit Erklärungen, Übungsaufgaben, Zusammenfassungen oder einem Lernplan.</p><div id="sp2AiOutput" class="sp2-output" aria-live="polite">Deine Lernhilfe erscheint hier.</div><p id="sp2AiStatus" class="sp2-muted" role="status"></p><div class="sp2-actions" style="margin-top:10px"><button class="btn ghost" id="sp2AiCopy" type="button">Kopieren</button><button class="btn ghost" id="sp2AiSaveNote" type="button" hidden>Als Hefteintrag speichern</button><button class="btn ghost" id="sp2AiSaveCards" type="button" hidden>Lernkarten speichern</button><button class="btn ghost" id="sp2AiDownload" type="button" hidden>Als Textdatei laden</button>
-<button class="btn ghost" id="sp2AiPdf" type="button" hidden>Als PDF-Lernblatt laden</button>
-<button class="btn ghost" id="sp2AiCardsPdf" type="button" hidden>Karteikarten als PDF laden</button></div></div></div></section>
-<section id="vB" hidden><div class="sp2-hero"><div><p class="sp2-kicker">Deine Materialien</p><h1>Digitales Schulheft</h1><p class="sum">Sammle Mitschriften, Lernzettel und wichtige Merksätze nach Fach.</p></div></div><div class="sp2-grid"><form id="sp2NoteForm" class="sp2-card sp2-form"><h2>Neuen Eintrag erstellen</h2><div><label for="sp2NoteSubject">Fach</label><input id="sp2NoteSubject" maxlength="50" placeholder="z. B. Geschichte" required></div><div><label for="sp2NoteTitle">Titel</label><input id="sp2NoteTitle" maxlength="100" placeholder="z. B. Französische Revolution" required></div><div><label for="sp2NoteBody">Mitschrift</label><textarea id="sp2NoteBody" maxlength="12000" placeholder="Schreibe deine Notizen …"></textarea></div><div><label for="sp2NoteFiles">Bilder oder PDFs hinzufügen</label><input id="sp2NoteFiles" type="file" accept="image/*,application/pdf" multiple><small class="sp2-muted">Bis zu 3 Dateien pro Eintrag, jeweils maximal 1 MB. Der Text wird für die KI-Abfrage erkannt.</small><p id="sp2NoteFileStatus" class="sp2-muted" aria-live="polite"></p></div><button class="btn add" type="submit">Eintrag speichern</button></form><div class="sp2-card"><h2>Deine Einträge</h2><input id="sp2NoteSearch" placeholder="Einträge durchsuchen …" aria-label="Einträge durchsuchen"><div id="sp2NoteList" class="sp2-list"></div></div></div><div class="sp2-card sp2-note-quiz" id="sp2NoteQuizCard"><h2>Hefteinträge abfragen</h2><p class="sp2-muted">Wähle einen gespeicherten Eintrag. Die KI stellt dir Fragen dazu und bewertet deine eigenen Antworten anhand deiner Mitschrift.</p><div class="sp2-quiz-controls"><label for="sp2NoteQuizSelect">Hefteintrag<select id="sp2NoteQuizSelect"></select></label><label for="sp2NoteQuizCount">Fragen<select id="sp2NoteQuizCount"><option value="5">5 Fragen</option><option value="10">10 Fragen</option></select></label><button class="btn" id="sp2NoteQuizStart" type="button">Abfrage starten</button></div><p id="sp2NoteQuizStatus" class="sp2-muted" role="status"></p><div id="sp2NoteQuizSession" hidden><div class="spv-track"><span id="sp2NoteQuizProgress"></span></div><p id="sp2NoteQuizMeta" class="sp2-muted"></p><div id="sp2NoteQuizQuestion" class="sp2-quiz-question"></div><details id="sp2NoteQuizHintWrap" hidden><summary>Hinweis anzeigen</summary><p id="sp2NoteQuizHint"></p></details><label for="sp2NoteQuizAnswer">Deine Antwort</label><textarea id="sp2NoteQuizAnswer" rows="4" maxlength="2000" placeholder="Schreibe deine Antwort hier …"></textarea><div class="sp2-quiz-actions"><button class="btn" id="sp2NoteQuizCheck" type="button">Antwort prüfen</button><button class="btn ghost" id="sp2NoteQuizNext" type="button" hidden>Nächste Frage</button></div><p id="sp2NoteQuizFeedback" class="sp2-quiz-feedback" hidden aria-live="polite"></p></div><div id="sp2NoteQuizDone" hidden><h3 id="sp2NoteQuizResult"></h3><button class="btn" id="sp2NoteQuizRestart" type="button">Noch einmal abfragen</button></div></div></section>
-<section id="vP" hidden>
- <div class="sp2-hero"><div><p class="sp2-kicker">Dein persönlicher Überblick</p><h1>Intelligenter Lernplan</h1><p class="sum">Ein automatisch erstellter Plan aus deinen Hausaufgaben, Klassenarbeiten und fälligen Vokabeln.</p></div></div>
- <div class="sp2-card"><h2>Dein Lernstand</h2><p id="sp2PlanSummary" class="sp2-muted">Deine Lerninhalte werden ausgewertet …</p></div>
- <div class="sp2-card" style="margin-top:14px"><h2> Heute erledigen</h2><div id="sp2PlanToday" class="sp2-list"></div></div>
- <div class="sp2-card" style="margin-top:14px"><h2> Die nächsten 7 Tage</h2><div id="sp2PlanWeek" class="sp2-list"></div></div>
- <p class="sp2-muted">Der Plan aktualisiert sich automatisch, sobald du Aufgaben, Arbeiten oder Vokabeln änderst.</p>
-</section>
-<section id="vX" hidden><div class="page-head"><div><p class="page-kicker">Dein Überblick</p><h1>Fortschritt</h1><p class="page-sub">Wie läuft es? Hausaufgaben, Noten, Vokabeln und Lernzeit auf einen Blick.</p></div></div><div id="progressRoot"></div></section>
-<section id="vR" hidden><div class="sp2-hero"><div><p class="sp2-kicker">Gut vorbereitet</p><h1>Klassenarbeitsplaner</h1><p class="sum">Trage Prüfungen ein und behalte die verbleibende Zeit im Blick.</p></div></div><div class="sp2-grid"><form id="sp2ExamForm" class="sp2-card sp2-form"><h2>Arbeit eintragen</h2><div><label for="sp2ExamSubject">Fach</label><input id="sp2ExamSubject" maxlength="50" placeholder="z. B. Englisch" required></div><div><label for="sp2ExamTitle">Thema</label><input id="sp2ExamTitle" maxlength="100" placeholder="z. B. Unit 4" required></div><div><label for="sp2ExamDate">Datum</label><input id="sp2ExamDate" type="date" required></div><div><label for="sp2ExamNotes">Was musst du lernen?</label><textarea id="sp2ExamNotes" maxlength="2000" placeholder="Kapitel, Vokabeln, Themen …"></textarea></div><button class="btn add" type="submit">Arbeit speichern</button></form><div class="sp2-card"><h2>Bevorstehende Arbeiten</h2><div id="sp2ExamList" class="sp2-list"></div></div></div></section>
-<section id="vT" hidden>
-<div class="page-head"><div><p class="page-kicker">Schreiben</p><h1>Text zu Handschrift</h1><p class="page-sub">Verwandle getippten Text in eine handschriftliche DIN-A4-Seite – mit einer von über 30 Schriften oder deiner eigenen Handschrift.</p></div></div>
-<div class="hw-tabs" role="tablist" aria-label="Handschrift-Bereiche">
-<button type="button" role="tab" id="hwTabGen" aria-selected="true" aria-controls="hwPaneGen">Generator</button>
-<button type="button" role="tab" id="hwTabFonts" aria-selected="false" aria-controls="hwPaneFonts">Schriften entdecken</button>
-<button type="button" role="tab" id="hwTabOwn" aria-selected="false" aria-controls="hwPaneOwn">Eigene Handschrift <span class="hw-badge" id="hwOwnBadge">0/30</span></button>
-</div>
+          <div id="hwPaneGen" role="tabpanel" aria-labelledby="hwTabGen" class="hw-layout">
+            <div class="hw-controls">
+              <div class="hw-panel">
+                <div class="hw-panel-head">
+                  <h2>Text</h2>
+                  <span class="hw-count" id="hwCount">0 Zeichen</span>
+                </div>
+                <textarea
+                  id="hwText"
+                  maxlength="12000"
+                  rows="10"
+                  placeholder="# Überschrift&#10;Schreibe oder füge hier deinen Text ein …&#10;- Stichpunkte beginnen mit einem Bindestrich"
+                ></textarea>
+                <p class="hw-hint">
+                  Tipp: <code>#</code> am Zeilenanfang erzeugt eine unterstrichene Überschrift, <code>-</code> einen
+                  Stichpunkt.
+                </p>
+                <div class="hw-row">
+                  <label class="btn ghost sm" for="hwImport">Textdatei öffnen</label
+                  ><input id="hwImport" type="file" accept=".txt,.md,.csv,text/plain,text/markdown" hidden />
+                  <select id="hwFromNote" class="sm" aria-label="Text aus dem Schulheft übernehmen">
+                    <option value="">Aus dem Schulheft …</option>
+                  </select>
+                  <button type="button" class="btn ghost sm" id="hwClearText">Leeren</button>
+                </div>
+              </div>
 
-<div id="hwPaneGen" role="tabpanel" aria-labelledby="hwTabGen" class="hw-layout">
-<div class="hw-controls">
-<div class="hw-panel">
-<div class="hw-panel-head"><h2>Text</h2><span class="hw-count" id="hwCount">0 Zeichen</span></div>
-<textarea id="hwText" maxlength="12000" rows="10" placeholder="# Überschrift&#10;Schreibe oder füge hier deinen Text ein …&#10;- Stichpunkte beginnen mit einem Bindestrich"></textarea>
-<p class="hw-hint">Tipp: <code>#</code> am Zeilenanfang erzeugt eine unterstrichene Überschrift, <code>-</code> einen Stichpunkt.</p>
-<div class="hw-row">
-<label class="btn ghost sm" for="hwImport">Textdatei öffnen</label><input id="hwImport" type="file" accept=".txt,.md,.csv,text/plain,text/markdown" hidden>
-<select id="hwFromNote" class="sm" aria-label="Text aus dem Schulheft übernehmen"><option value="">Aus dem Schulheft …</option></select>
-<button type="button" class="btn ghost sm" id="hwClearText">Leeren</button>
-</div>
-</div>
+              <div class="hw-panel">
+                <div class="hw-panel-head">
+                  <h2>Schrift</h2>
+                  <button type="button" class="hw-star" id="hwFav" aria-pressed="false" title="Zu Favoriten">☆</button>
+                </div>
+                <select id="hwFont" aria-label="Handschrift auswählen"></select>
+                <div class="hw-field">
+                  <label for="hwSize">Schriftgröße <output id="hwSizeOut">100 %</output></label
+                  ><input id="hwSize" type="range" min="75" max="300" step="5" value="100" />
+                </div>
+                <div class="hw-field">
+                  <label for="hwWeight">Strichstärke <output id="hwWeightOut">normal</output></label
+                  ><input id="hwWeight" type="range" min="0" max="4" step="1" value="1" />
+                </div>
+                <div class="hw-field">
+                  <label for="hwSlant">Neigung <output id="hwSlantOut">0°</output></label
+                  ><input id="hwSlant" type="range" min="-12" max="12" step="1" value="0" />
+                </div>
+              </div>
 
-<div class="hw-panel">
-<div class="hw-panel-head"><h2>Schrift</h2><button type="button" class="hw-star" id="hwFav" aria-pressed="false" title="Zu Favoriten">☆</button></div>
-<select id="hwFont" aria-label="Handschrift auswählen"></select>
-<div class="hw-field"><label for="hwSize">Schriftgröße <output id="hwSizeOut">100 %</output></label><input id="hwSize" type="range" min="75" max="300" step="5" value="100"></div>
-<div class="hw-field"><label for="hwWeight">Strichstärke <output id="hwWeightOut">normal</output></label><input id="hwWeight" type="range" min="0" max="4" step="1" value="1"></div>
-<div class="hw-field"><label for="hwSlant">Neigung <output id="hwSlantOut">0°</output></label><input id="hwSlant" type="range" min="-12" max="12" step="1" value="0"></div>
-</div>
+              <div class="hw-panel">
+                <div class="hw-panel-head"><h2>Stift</h2></div>
+                <div class="hw-pens" id="hwPens" role="radiogroup" aria-label="Stift auswählen"></div>
+              </div>
 
-<div class="hw-panel">
-<div class="hw-panel-head"><h2>Stift</h2></div>
-<div class="hw-pens" id="hwPens" role="radiogroup" aria-label="Stift auswählen"></div>
-</div>
+              <div class="hw-panel">
+                <div class="hw-panel-head"><h2>Papier</h2></div>
+                <select id="hwPaper" aria-label="Blattdesign">
+                  <option value="ruled">Liniert (Lineatur 27, 8 mm)</option>
+                  <option value="wide">Liniert weit (10 mm)</option>
+                  <option value="grid">Kariert (5 mm)</option>
+                  <option value="dots">Punktraster (5 mm)</option>
+                  <option value="blank">Blanko</option>
+                </select>
+                <label class="hw-check"><input type="checkbox" id="hwMargin" checked /> Rand links (rote Linie)</label>
+                <label class="hw-check"><input type="checkbox" id="hwDate" /> Datum oben rechts eintragen</label>
+              </div>
 
-<div class="hw-panel">
-<div class="hw-panel-head"><h2>Papier</h2></div>
-<select id="hwPaper" aria-label="Blattdesign">
-<option value="ruled">Liniert (Lineatur 27, 8 mm)</option>
-<option value="wide">Liniert weit (10 mm)</option>
-<option value="grid">Kariert (5 mm)</option>
-<option value="dots">Punktraster (5 mm)</option>
-<option value="blank">Blanko</option>
-</select>
-<label class="hw-check"><input type="checkbox" id="hwMargin" checked> Rand links (rote Linie)</label>
-<label class="hw-check"><input type="checkbox" id="hwDate"> Datum oben rechts eintragen</label>
-</div>
+              <div class="hw-panel">
+                <div class="hw-panel-head">
+                  <h2>Natürlichkeit</h2>
+                  <button type="button" class="btn ghost sm" id="hwShuffle" title="Zufällige Abweichungen neu würfeln">
+                    🎲 Neu mischen
+                  </button>
+                </div>
+                <div class="hw-field">
+                  <label for="hwMess">Unregelmäßigkeit <output id="hwMessOut">mittel</output></label
+                  ><input id="hwMess" type="range" min="0" max="100" step="5" value="45" />
+                </div>
+                <p class="hw-hint">
+                  Steuert, wie stark Buchstaben, Zeilen und Abstände leicht schwanken – wie beim echten Schreiben. Die
+                  Abweichungen bleiben stabil, bis du neu mischst.
+                </p>
+              </div>
+            </div>
 
-<div class="hw-panel">
-<div class="hw-panel-head"><h2>Natürlichkeit</h2><button type="button" class="btn ghost sm" id="hwShuffle" title="Zufällige Abweichungen neu würfeln">🎲 Neu mischen</button></div>
-<div class="hw-field"><label for="hwMess">Unregelmäßigkeit <output id="hwMessOut">mittel</output></label><input id="hwMess" type="range" min="0" max="100" step="5" value="45"></div>
-<p class="hw-hint">Steuert, wie stark Buchstaben, Zeilen und Abstände leicht schwanken – wie beim echten Schreiben. Die Abweichungen bleiben stabil, bis du neu mischst.</p>
-</div>
-</div>
+            <div class="hw-preview">
+              <div class="hw-preview-bar">
+                <div class="hw-pager">
+                  <button type="button" class="btn ghost sm icon" id="hwPrev" aria-label="Vorherige Seite">‹</button
+                  ><span id="hwPageInfo">Seite 1 von 1</span
+                  ><button type="button" class="btn ghost sm icon" id="hwNext" aria-label="Nächste Seite">›</button>
+                </div>
+                <div class="hw-row">
+                  <button type="button" class="btn ghost sm" id="hwPng">PNG</button
+                  ><button type="button" class="btn ghost sm" id="hwPdf">PDF</button
+                  ><button type="button" class="btn sm" id="hwPrint">Drucken</button>
+                </div>
+              </div>
+              <div class="hw-stage" id="hwStage">
+                <div class="hw-empty" id="hwEmpty">
+                  <strong>Deine Seite erscheint hier</strong
+                  ><span>Gib links einen Text ein – die Vorschau aktualisiert sich automatisch.</span>
+                </div>
+              </div>
+              <p class="hw-status" id="hwStatus" role="status" aria-live="polite"></p>
+              <p class="hw-hint">
+                Nutze die Funktion für Lernzettel, Karteikarten und Übungsblätter – nicht, um handschriftliche Abgaben
+                vorzutäuschen.
+              </p>
+            </div>
+          </div>
 
-<div class="hw-preview">
-<div class="hw-preview-bar">
-<div class="hw-pager"><button type="button" class="btn ghost sm icon" id="hwPrev" aria-label="Vorherige Seite">‹</button><span id="hwPageInfo">Seite 1 von 1</span><button type="button" class="btn ghost sm icon" id="hwNext" aria-label="Nächste Seite">›</button></div>
-<div class="hw-row"><button type="button" class="btn ghost sm" id="hwPng">PNG</button><button type="button" class="btn ghost sm" id="hwPdf">PDF</button><button type="button" class="btn sm" id="hwPrint">Drucken</button></div>
-</div>
-<div class="hw-stage" id="hwStage"><div class="hw-empty" id="hwEmpty"><strong>Deine Seite erscheint hier</strong><span>Gib links einen Text ein – die Vorschau aktualisiert sich automatisch.</span></div></div>
-<p class="hw-status" id="hwStatus" role="status" aria-live="polite"></p>
-<p class="hw-hint">Nutze die Funktion für Lernzettel, Karteikarten und Übungsblätter – nicht, um handschriftliche Abgaben vorzutäuschen.</p>
-</div>
-</div>
+          <div id="hwPaneFonts" role="tabpanel" aria-labelledby="hwTabFonts" hidden>
+            <div class="hw-panel hw-discover-bar">
+              <input id="hwFontSearch" type="search" placeholder="Schrift suchen …" aria-label="Schrift suchen" />
+              <select id="hwFontGroup" aria-label="Kategorie">
+                <option value="">Alle Kategorien</option>
+              </select>
+              <input
+                id="hwFontSample"
+                type="text"
+                maxlength="60"
+                value="Lernen macht Spaß! Aa Bb 123"
+                aria-label="Beispieltext"
+              />
+              <label class="hw-check"><input type="checkbox" id="hwFavOnly" /> nur Favoriten</label>
+            </div>
+            <p class="hw-hint" id="hwFontCount"></p>
+            <div class="hw-font-grid" id="hwFontGrid"></div>
+          </div>
 
-<div id="hwPaneFonts" role="tabpanel" aria-labelledby="hwTabFonts" hidden>
-<div class="hw-panel hw-discover-bar">
-<input id="hwFontSearch" type="search" placeholder="Schrift suchen …" aria-label="Schrift suchen">
-<select id="hwFontGroup" aria-label="Kategorie"><option value="">Alle Kategorien</option></select>
-<input id="hwFontSample" type="text" maxlength="60" value="Lernen macht Spaß! Aa Bb 123" aria-label="Beispieltext">
-<label class="hw-check"><input type="checkbox" id="hwFavOnly"> nur Favoriten</label>
-</div>
-<p class="hw-hint" id="hwFontCount"></p>
-<div class="hw-font-grid" id="hwFontGrid"></div>
-</div>
+          <div id="hwPaneOwn" role="tabpanel" aria-labelledby="hwTabOwn" hidden>
+            <div class="hw-own">
+              <div class="hw-panel">
+                <div class="hw-panel-head">
+                  <h2>Zeichen <span id="hwCurChar" class="hw-cur">a</span></h2>
+                  <span class="hw-count" id="hwVarCount">0/3 Varianten</span>
+                </div>
+                <p class="hw-hint">
+                  Schreibe das Zeichen mit Finger, Maus oder Stift so, wie du es im Heft schreibst. Die blaue Linie ist
+                  die Grundlinie, die gestrichelte die Mittellinie. Bis zu drei Varianten pro Zeichen machen das
+                  Ergebnis natürlicher.
+                </p>
+                <div class="hw-pad-wrap">
+                  <canvas id="hwPad" width="900" height="420" aria-label="Schreibfläche"></canvas>
+                </div>
+                <div class="hw-row">
+                  <button type="button" class="btn ghost sm" id="hwUndo">↶ Rückgängig</button>
+                  <button type="button" class="btn ghost sm" id="hwPadClear">Feld leeren</button>
+                  <label class="hw-check"><input type="checkbox" id="hwGhost" checked /> Vorlage</label>
+                  <span class="hw-grow"></span>
+                  <button type="button" class="btn sm" id="hwPadSave">Übernehmen &amp; weiter</button>
+                </div>
+                <div class="hw-field">
+                  <label for="hwPen">Stiftdicke <output id="hwPenOut">3 px</output></label
+                  ><input id="hwPen" type="range" min="1" max="8" step="0.5" value="3" />
+                </div>
+                <div class="hw-row">
+                  <button type="button" class="btn ghost sm" id="hwCharDelete">Varianten dieses Zeichens löschen</button
+                  ><button type="button" class="btn ghost sm danger" id="hwDeleteAll">
+                    Alle Schriftproben löschen
+                  </button>
+                </div>
+                <p class="hw-status" id="hwOwnStatus" role="status" aria-live="polite"></p>
+              </div>
+              <div class="hw-panel">
+                <div class="hw-panel-head">
+                  <h2>Fortschritt</h2>
+                  <span class="hw-count" id="hwOwnCount"></span>
+                </div>
+                <div class="hw-meter"><span id="hwOwnMeter"></span></div>
+                <p class="hw-hint">
+                  Mit den 30 Kleinbuchstaben (inkl. ä, ö, ü, ß) kannst du schon viele Texte schreiben. Fehlende Zeichen
+                  werden mit einer passenden Ersatzschrift ergänzt.
+                </p>
+                <div class="hw-chars" id="hwChars"></div>
+                <p class="hw-hint">
+                  🔒 Deine Schriftproben werden nur in deinem Konto gespeichert und sind nur für dich sichtbar.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="vL" hidden>
+          <div class="sp2-hero spv-hero">
+            <div>
+              <p class="sp2-kicker">Vokabeln lernen</p>
+              <h1>Vokabeltrainer</h1>
+              <p class="sum">Übe in deinem Tempo. Wiederhole, was noch nicht sitzt, und behalte den Überblick.</p>
+            </div>
+          </div>
+          <details id="spvManageDetails" class="spv-manage">
+            <summary>Sammlungen verwalten <span>Erstellen, teilen, exportieren und importieren</span></summary>
+            <div class="sp2-card">
+              <h2>Vokabelsammlungen</h2>
+              <div class="spv-deck-controls">
+                <select id="spvDeckSelect" aria-label="Aktive Sammlung" hidden></select
+                ><button class="btn ghost" id="spvExport" type="button">Exportieren</button>
+              </div>
+            </div>
+            <details class="spv-tools">
+              <summary>Vokabeln importieren <span>Aus Datei oder Foto</span></summary>
+              <div class="spv-grid">
+                <div class="sp2-card">
+                  <h2>Aus Datei importieren</h2>
+                  <p class="sp2-muted">CSV, Excel oder Textdatei mit zwei Spalten.</p>
+                  <input id="spvImportFile" type="file" accept=".csv,.txt,.tsv,.xlsx,.xls" /><button
+                    class="btn"
+                    id="spvImport"
+                    type="button"
+                  >
+                    Datei importieren
+                  </button>
+                  <p id="spvImportStatus" class="sp2-muted"></p>
+                </div>
+              </div>
+            </details>
+          </details>
+          <div class="sp2-card spv-learning-card">
+            <div class="spv-learning-heading">
+              <div>
+                <span class="spv-step-label">DEIN LERNPLAN</span>
+                <h2>Lernrunde starten</h2>
+                <p>Such dir deine Vokabeln aus und leg los.</p>
+              </div>
+              <span class="spv-step-number">01</span>
+            </div>
+            <section class="spv-config-step">
+              <h3>1. Lernset auswählen</h3>
+              <div class="spv-source-grid">
+                <label
+                  >Fach<select id="spvStudySubject">
+                    <option value="all">Alle Fächer</option>
+                  </select></label
+                ><label
+                  >Ordner / Thema<select id="spvStudyFolder">
+                    <option value="all">Alle Ordner</option>
+                  </select></label
+                ><label
+                  >Datei / Lernset<select id="spvStudyDeck">
+                    <option value="all">Alle Lernsets</option>
+                  </select></label
+                >
+              </div>
+              <p id="spvSourceCount" class="spv-source-count" aria-live="polite">
+                Alle Vokabeln werden berücksichtigt.
+              </p>
+            </section>
+            <section class="spv-config-step">
+              <h3>2. Lernrunde einstellen</h3>
+              <div class="spv-config-grid">
+                <label
+                  >Umfang<select id="spvScope">
+                    <option value="part">Teil abfragen</option>
+                    <option value="all">Alle abfragen</option>
+                  </select></label
+                ><label id="spvAmountWrap"
+                  >Anzahl<select id="spvAmount">
+                    <option value="10">10 Vokabeln</option>
+                    <option value="20">20 Vokabeln</option>
+                    <option value="30">30 Vokabeln</option>
+                    <option value="50">50 Vokabeln</option>
+                  </select></label
+                ><label
+                  >Abfragerichtung<select id="spvDirectionMode">
+                    <option value="front">Fremdsprache → Übersetzung</option>
+                    <option value="reverse">Übersetzung → Fremdsprache</option>
+                    <option value="mixed" selected>Gemischt</option>
+                  </select></label
+                ><label
+                  >Antwortform<select id="spvMode">
+                    <option value="type">Tippen / Schreiben</option>
+                    <option value="cards">Karteikarten / Selbsttest</option>
+                    <option value="multiple">Multiple Choice</option>
+                    <option value="mixed">Gemischt</option>
+                    <option value="test">Prüfungsmodus</option>
+                  </select></label
+                >
+              </div>
+              <div class="spv-extra-options">
+                <label class="spv-chip"
+                  ><input type="checkbox" id="spvExampleHint" /><span> Beispielsatz als Tipp</span></label
+                >
+              </div>
+            </section>
+            <button class="btn add spv-start-primary" id="spvStart" type="button">
+              Lernen starten <span aria-hidden="true">→</span>
+            </button>
+            <div id="spvSession" class="spv-session" hidden>
+              <div class="spv-session-top">
+                <span id="spvProgressText"></span>
+                <div class="spv-track"><span id="spvProgressBar"></span></div>
+                <button class="btn ghost" id="spvStop" type="button">Beenden</button>
+              </div>
+              <p id="spvDirection"></p>
+              <div id="spvQuestion" class="spv-question"></div>
+              <p id="spvSessionHint" class="spv-session-hint"></p>
+              <div id="spvAnswerArea"></div>
+              <p id="spvFeedback" class="spv-feedback"></p>
+              <div id="spvGrade" class="spv-grade" hidden>
+                <span>Wusstest du die Vokabel?</span><button class="btn ghost" data-quality="1">Nicht gewusst</button
+                ><button class="btn add" data-quality="5">Gewusst</button>
+              </div>
+            </div>
+            <div id="spvResult" class="spv-result" hidden></div>
+          </div>
+          <div class="spv-folder-workspace">
+            <div class="spv-folder-top">
+              <div>
+                <h2>Vokabeln</h2>
+                <p class="sp2-muted">Lege Fachordner an und sortiere deine Sammlungen darin.</p>
+              </div>
+              <form id="spvFolderForm" class="spv-folder-create">
+                <input id="spvFolderName" maxlength="60" placeholder="Neues Fach, z. B. Englisch" required /><button
+                  class="btn add"
+                  type="submit"
+                >
+                  + Fach hinzufügen
+                </button>
+              </form>
+            </div>
+            <div id="spvFolderList" class="spv-folder-list"></div>
+            <section id="spvFolderContents" class="spv-folder-contents" hidden>
+              <div class="sp2-item-head">
+                <div>
+                  <h2 id="spvFolderTitle">Fach</h2>
+                  <p class="sp2-muted">Sammlungen in diesem Fach</p>
+                </div>
+                <button class="btn ghost" id="spvBackFolders" type="button">Alle Fächer</button>
+              </div>
+              <div id="spvCollectionList" class="spv-collection-list"></div>
+              <form id="spvDeckForm" class="spv-collection-create">
+                <h3>Sammlung hinzufügen</h3>
+                <input id="spvDeckName" placeholder="Name der Sammlung" maxlength="70" required /><input
+                  id="spvDeckLang"
+                  type="hidden"
+                  value="Andere"
+                /><input id="spvDeckCategory" placeholder="Thema / Kategorie" /><button class="btn add">
+                  + Sammlung erstellen
+                </button>
+              </form>
+            </section>
+            <section id="spvSelectedCollection" class="spv-selected-collection" hidden>
+              <div class="sp2-item-head">
+                <div>
+                  <h2 id="spvSelectedCollectionTitle">Vokabeln</h2>
+                  <span id="sp2CardCount"></span>
+                </div>
+                <button class="btn ghost" id="spvBackCollections" type="button">Zurück zu Sammlungen</button>
+              </div>
+              <details id="spvAddMenu" class="spv-entry">
+                <summary>+ Vokabeln hinzufügen</summary>
+                <div class="spv-grid">
+                  <details id="spvManualDetails" class="spv-entry">
+                    <summary>Manuell eintragen</summary>
+                    <form id="sp2CardForm" class="sp2-card sp2-form">
+                      <h3>Vokabel manuell eintragen</h3>
+                      <label>Fremdsprache<input id="sp2CardFront" maxlength="600" required /></label
+                      ><label>Übersetzung<input id="sp2CardBack" maxlength="1200" required /></label
+                      ><label>Beispielsatz<textarea id="spvExampleInput" maxlength="1200"></textarea></label
+                      ><label>Aussprache<input id="spvPronInput" maxlength="200" /></label
+                      ><button class="btn add" type="submit">Vokabel speichern</button>
+                    </form>
+                  </details>
+                  <details id="spvPhotoDetails" class="spv-entry">
+                    <summary>Aus Foto importieren</summary>
+                    <div class="sp2-card sp2-form">
+                      <h3>Vokabeln aus Foto importieren</h3>
+                      <p class="sp2-muted">
+                        Wähle ein Foto deiner Vokabelliste aus. Erkannte Wörter kannst du vor dem Speichern
+                        kontrollieren.
+                      </p>
+                      <input id="sp2PhotoSubject" type="hidden" value="" /><label
+                        >Foto auswählen<input id="sp2VocabPhoto" type="file" accept="image/*" /></label
+                      ><button class="btn add" id="sp2PhotoCreate" type="button">Foto lesen</button>
+                      <p id="sp2PhotoStatus" class="sp2-muted" role="status"></p>
+                    </div>
+                  </details>
+                </div>
+              </details>
+              <div class="spv-bulk-tools">
+                <label><input id="spvSelectAllCards" type="checkbox" /> Alle auswählen</label
+                ><span id="spvSelectedCount">0 ausgewählt</span
+                ><button class="btn ghost" id="spvDeleteSelected" type="button" disabled>Ausgewählte löschen</button>
+              </div>
+              <input id="spvSearch" placeholder="Vokabeln durchsuchen" />
+              <div id="sp2CardList" class="sp2-list"></div>
+            </section>
+          </div>
+          <div hidden>
+            <input id="sp2CardSubject" />
+            <div id="sp2Quiz"></div>
+            <div id="sp2QuizMeta"></div>
+            <button id="sp2Reveal"></button><button id="sp2Next"></button>
+          </div>
+        </section>
+        <section id="vM" hidden>
+          <div class="hero">
+            <div>
+              <p class="date">Nur für den Kontoinhaber</p>
+              <h1>SchoolPilot Admin</h1>
+              <p class="sum">
+                Benutzer suchen und KI-Nutzung einsehen. Inhalte und Chatverläufe werden nicht angezeigt.
+              </p>
+            </div>
+          </div>
+          <div class="card" id="adminAccountLimitCard">
+            <h2>Account-Limit</h2>
+            <p class="sum" id="adminAccountCount">Accountzahl wird geladen …</p>
+            <label for="adminAccountLimit">Maximale Anzahl Accounts (0 = unbegrenzt)</label
+            ><input id="adminAccountLimit" type="number" min="0" max="10000000" step="1" value="0" /><button
+              type="button"
+              class="btn"
+              id="adminSaveAccountLimit"
+              style="margin-top: 12px"
+            >
+              Limit speichern
+            </button>
+            <p class="sum" id="adminAccountLimitStatus" role="status"></p>
+          </div>
+          <div class="card">
+            <label for="adminSearch">Benutzer suchen</label
+            ><input id="adminSearch" type="search" placeholder="Name eingeben …" autocomplete="off" />
+            <div id="adminUsers" class="admin-users" style="margin-top: 14px">Benutzer werden geladen …</div>
+          </div>
+          <div id="adminUserDetails" class="card" hidden style="margin-top: 16px"></div>
+        </section>
+      </main>
+    </div>
 
-<div id="hwPaneOwn" role="tabpanel" aria-labelledby="hwTabOwn" hidden>
-<div class="hw-own">
-<div class="hw-panel">
-<div class="hw-panel-head"><h2>Zeichen <span id="hwCurChar" class="hw-cur">a</span></h2><span class="hw-count" id="hwVarCount">0/3 Varianten</span></div>
-<p class="hw-hint">Schreibe das Zeichen mit Finger, Maus oder Stift so, wie du es im Heft schreibst. Die blaue Linie ist die Grundlinie, die gestrichelte die Mittellinie. Bis zu drei Varianten pro Zeichen machen das Ergebnis natürlicher.</p>
-<div class="hw-pad-wrap"><canvas id="hwPad" width="900" height="420" aria-label="Schreibfläche"></canvas></div>
-<div class="hw-row">
-<button type="button" class="btn ghost sm" id="hwUndo">↶ Rückgängig</button>
-<button type="button" class="btn ghost sm" id="hwPadClear">Feld leeren</button>
-<label class="hw-check"><input type="checkbox" id="hwGhost" checked> Vorlage</label>
-<span class="hw-grow"></span>
-<button type="button" class="btn sm" id="hwPadSave">Übernehmen &amp; weiter</button>
-</div>
-<div class="hw-field"><label for="hwPen">Stiftdicke <output id="hwPenOut">3 px</output></label><input id="hwPen" type="range" min="1" max="8" step="0.5" value="3"></div>
-<div class="hw-row"><button type="button" class="btn ghost sm" id="hwCharDelete">Varianten dieses Zeichens löschen</button><button type="button" class="btn ghost sm danger" id="hwDeleteAll">Alle Schriftproben löschen</button></div>
-<p class="hw-status" id="hwOwnStatus" role="status" aria-live="polite"></p>
-</div>
-<div class="hw-panel">
-<div class="hw-panel-head"><h2>Fortschritt</h2><span class="hw-count" id="hwOwnCount"></span></div>
-<div class="hw-meter"><span id="hwOwnMeter"></span></div>
-<p class="hw-hint">Mit den 30 Kleinbuchstaben (inkl. ä, ö, ü, ß) kannst du schon viele Texte schreiben. Fehlende Zeichen werden mit einer passenden Ersatzschrift ergänzt.</p>
-<div class="hw-chars" id="hwChars"></div>
-<p class="hw-hint">🔒 Deine Schriftproben werden nur in deinem Konto gespeichert und sind nur für dich sichtbar.</p>
-</div>
-</div>
-</div>
-</section>
-<section id="vL" hidden>
-<div class="sp2-hero spv-hero"><div><p class="sp2-kicker">Vokabeln lernen</p><h1>Vokabeltrainer</h1><p class="sum">Übe in deinem Tempo. Wiederhole, was noch nicht sitzt, und behalte den Überblick.</p></div></div>
-<details id="spvManageDetails" class="spv-manage"><summary>Sammlungen verwalten <span>Erstellen, teilen, exportieren und importieren</span></summary><div class="sp2-card"><h2>Vokabelsammlungen</h2><div class="spv-deck-controls"><select id="spvDeckSelect" aria-label="Aktive Sammlung" hidden></select><button class="btn ghost" id="spvExport" type="button">Exportieren</button></div></div>
-<details class="spv-tools"><summary>Vokabeln importieren <span>Aus Datei oder Foto</span></summary><div class="spv-grid"><div class="sp2-card"><h2>Aus Datei importieren</h2><p class="sp2-muted">CSV, Excel oder Textdatei mit zwei Spalten.</p><input id="spvImportFile" type="file" accept=".csv,.txt,.tsv,.xlsx,.xls"><button class="btn" id="spvImport" type="button">Datei importieren</button><p id="spvImportStatus" class="sp2-muted"></p></div></div></details>
-</details>
-<div class="sp2-card spv-learning-card"><div class="spv-learning-heading"><div><span class="spv-step-label">DEIN LERNPLAN</span><h2>Lernrunde starten</h2><p>Such dir deine Vokabeln aus und leg los.</p></div><span class="spv-step-number">01</span></div><section class="spv-config-step"><h3>1. Lernset auswählen</h3><div class="spv-source-grid"><label>Fach<select id="spvStudySubject"><option value="all">Alle Fächer</option></select></label><label>Ordner / Thema<select id="spvStudyFolder"><option value="all">Alle Ordner</option></select></label><label>Datei / Lernset<select id="spvStudyDeck"><option value="all">Alle Lernsets</option></select></label></div><p id="spvSourceCount" class="spv-source-count" aria-live="polite">Alle Vokabeln werden berücksichtigt.</p></section><section class="spv-config-step"><h3>2. Lernrunde einstellen</h3><div class="spv-config-grid"><label>Umfang<select id="spvScope"><option value="part">Teil abfragen</option><option value="all">Alle abfragen</option></select></label><label id="spvAmountWrap">Anzahl<select id="spvAmount"><option value="10">10 Vokabeln</option><option value="20">20 Vokabeln</option><option value="30">30 Vokabeln</option><option value="50">50 Vokabeln</option></select></label><label>Abfragerichtung<select id="spvDirectionMode"><option value="front">Fremdsprache → Übersetzung</option><option value="reverse">Übersetzung → Fremdsprache</option><option value="mixed" selected>Gemischt</option></select></label><label>Antwortform<select id="spvMode"><option value="type">Tippen / Schreiben</option><option value="cards">Karteikarten / Selbsttest</option><option value="multiple">Multiple Choice</option><option value="mixed">Gemischt</option><option value="test">Prüfungsmodus</option></select></label></div><div class="spv-extra-options"><label class="spv-chip"><input type="checkbox" id="spvExampleHint"><span> Beispielsatz als Tipp</span></label></div></section><button class="btn add spv-start-primary" id="spvStart" type="button">Lernen starten <span aria-hidden="true">→</span></button><div id="spvSession" class="spv-session" hidden><div class="spv-session-top"><span id="spvProgressText"></span><div class="spv-track"><span id="spvProgressBar"></span></div><button class="btn ghost" id="spvStop" type="button">Beenden</button></div><p id="spvDirection"></p><div id="spvQuestion" class="spv-question"></div><p id="spvSessionHint" class="spv-session-hint"></p><div id="spvAnswerArea"></div><p id="spvFeedback" class="spv-feedback"></p><div id="spvGrade" class="spv-grade" hidden><span>Wusstest du die Vokabel?</span><button class="btn ghost" data-quality="1">Nicht gewusst</button><button class="btn add" data-quality="5">Gewusst</button></div></div><div id="spvResult" class="spv-result" hidden></div></div>
-<div class="spv-folder-workspace"><div class="spv-folder-top"><div><h2>Vokabeln</h2><p class="sp2-muted">Lege Fachordner an und sortiere deine Sammlungen darin.</p></div><form id="spvFolderForm" class="spv-folder-create"><input id="spvFolderName" maxlength="60" placeholder="Neues Fach, z. B. Englisch" required><button class="btn add" type="submit">+ Fach hinzufügen</button></form></div><div id="spvFolderList" class="spv-folder-list"></div><section id="spvFolderContents" class="spv-folder-contents" hidden><div class="sp2-item-head"><div><h2 id="spvFolderTitle">Fach</h2><p class="sp2-muted">Sammlungen in diesem Fach</p></div><button class="btn ghost" id="spvBackFolders" type="button">Alle Fächer</button></div><div id="spvCollectionList" class="spv-collection-list"></div><form id="spvDeckForm" class="spv-collection-create"><h3>Sammlung hinzufügen</h3><input id="spvDeckName" placeholder="Name der Sammlung" maxlength="70" required><input id="spvDeckLang" type="hidden" value="Andere"><input id="spvDeckCategory" placeholder="Thema / Kategorie"><button class="btn add">+ Sammlung erstellen</button></form></section><section id="spvSelectedCollection" class="spv-selected-collection" hidden><div class="sp2-item-head"><div><h2 id="spvSelectedCollectionTitle">Vokabeln</h2><span id="sp2CardCount"></span></div><button class="btn ghost" id="spvBackCollections" type="button">Zurück zu Sammlungen</button></div><details id="spvAddMenu" class="spv-entry"><summary>+ Vokabeln hinzufügen</summary><div class="spv-grid"><details id="spvManualDetails" class="spv-entry"><summary> Manuell eintragen</summary><form id="sp2CardForm" class="sp2-card sp2-form"><h3>Vokabel manuell eintragen</h3><label>Fremdsprache<input id="sp2CardFront" maxlength="600" required></label><label>Übersetzung<input id="sp2CardBack" maxlength="1200" required></label><label>Beispielsatz<textarea id="spvExampleInput" maxlength="1200"></textarea></label><label>Aussprache<input id="spvPronInput" maxlength="200"></label><button class="btn add" type="submit">Vokabel speichern</button></form></details><details id="spvPhotoDetails" class="spv-entry"><summary> Aus Foto importieren</summary><div class="sp2-card sp2-form"><h3>Vokabeln aus Foto importieren</h3><p class="sp2-muted">Wähle ein Foto deiner Vokabelliste aus. Erkannte Wörter kannst du vor dem Speichern kontrollieren.</p><input id="sp2PhotoSubject" type="hidden" value=""><label>Foto auswählen<input id="sp2VocabPhoto" type="file" accept="image/*"></label><button class="btn add" id="sp2PhotoCreate" type="button">Foto lesen</button><p id="sp2PhotoStatus" class="sp2-muted" role="status"></p></div></details></div></details><div class="spv-bulk-tools"><label><input id="spvSelectAllCards" type="checkbox"> Alle auswählen</label><span id="spvSelectedCount">0 ausgewählt</span><button class="btn ghost" id="spvDeleteSelected" type="button" disabled>Ausgewählte löschen</button></div><input id="spvSearch" placeholder="Vokabeln durchsuchen"><div id="sp2CardList" class="sp2-list"></div></section></div>
-<div hidden><input id="sp2CardSubject"><div id="sp2Quiz"></div><div id="sp2QuizMeta"></div><button id="sp2Reveal"></button><button id="sp2Next"></button></div>
-</section>
-<section id="vM" hidden><div class="hero"><div><p class="date">Nur für den Kontoinhaber</p><h1>SchoolPilot Admin</h1><p class="sum">Benutzer suchen und KI-Nutzung einsehen. Inhalte und Chatverläufe werden nicht angezeigt.</p></div></div><div class="card" id="adminAccountLimitCard"><h2>Account-Limit</h2><p class="sum" id="adminAccountCount">Accountzahl wird geladen …</p><label for="adminAccountLimit">Maximale Anzahl Accounts (0 = unbegrenzt)</label><input id="adminAccountLimit" type="number" min="0" max="10000000" step="1" value="0"><button type="button" class="btn" id="adminSaveAccountLimit" style="margin-top:12px">Limit speichern</button><p class="sum" id="adminAccountLimitStatus" role="status"></p></div><div class="card"><label for="adminSearch">Benutzer suchen</label><input id="adminSearch" type="search" placeholder="Name eingeben …" autocomplete="off"><div id="adminUsers" class="admin-users" style="margin-top:14px">Benutzer werden geladen …</div></div><div id="adminUserDetails" class="card" hidden style="margin-top:16px"></div></section></main>
-</div>
+    <dialog id="lb" aria-label="Bild groß"><img id="lbi" alt="" /></dialog>
+    <script>
+      /*@include client/error-handler.js*/
+    </script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"
+      integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F"
+      crossorigin="anonymous"
+    ></script>
 
-<dialog id="lb" aria-label="Bild groß"><img id="lbi" alt=""></dialog>
-<script>/*@include client/error-handler.js*/</script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F" crossorigin="anonymous"></script>
-
-<script>/*@include client/app.js*/</script>
-<script>/*@include client/forms.js*/</script>
-<script>/*@include client/vocab-ocr.js*/</script>
-<script>/*@include client/handwriting.js*/</script>
-<script>/*@include client/shell.js*/</script>
-</body>
+    <script>
+      /*@include client/app.js*/
+    </script>
+    <script>
+      /*@include client/forms.js*/
+    </script>
+    <script>
+      /*@include client/vocab-ocr.js*/
+    </script>
+    <script>
+      /*@include client/handwriting.js*/
+    </script>
+    <script>
+      /*@include client/shell.js*/
+    </script>
+    <script>
+      /*@include client/account.js*/
+    </script>
+  </body>
 </html>

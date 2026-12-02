@@ -64,7 +64,125 @@ const PWA_ICON_192 =
   "iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAC6klEQVR42u3dMU4bQRiGYRvNASgpOERaLpGWKyClhpKCMtRIvgJtLkHLkeiQEjmwXnu98/3zPBfIz8y74911JG8vr682MNeFJUBACAgBISAQEAJCQAgIBISAEBACAgEhIASEgEBACAgBISAEBAJCQAgIAYGAEBACQkAgIASEgBAQCAgBISAEhIBAQAgIASEgEBACQkAICASEgBAQAgIBcUJtxX/77vW5n4XY3d6PM/wJbVf51eauVv/QnYgePj6gbld/yk5ED1/hHihiA/43Z/TwbqIZ/iks5QreO2308E4ghj+Bsq7gf2aOHt4JhBMIAS3k4cdPexC9gK3DJfj9/kcZKddb63+ZRu6p/xO6JS5i1aQSP9BbjYVeKKlFH4Zr3P+1qtdub6dU1ceFtilq9RupQR4w22YMSx9Rw76PaJtRHZOU11efvIlGQAgIASEgEBACQkAICPICunn8lbua0cPP0xK34e3pJbehnocvEtCRm9T5DhUrrLuAvl2+bzdgxR06fvi4wvJOoK+Xr/O7kJMU5gSyQ3XmH+4xPv0etrf5vQdCQAgIASEgEBACQkBz+TY+SyuwDV29W4sevkhAgguaP+/b+J4/NWZsbfqnXvwJFB1cgfl9mWp+ASEgBISAQEAICAEhIBAQAkJACAgEhIAQEAICASEgBESylf9T/d7fePNzbgct19ABTVymMZOK+HXzlruUlaqKaCU4oGIHVW4upQKKOKgqtVI/oNUPqvK5jBjQQgfVgK3s5T3QnCDUIyAEhIAQEAJa3u72Pm5pEmc+//BOIEICyrqgHT8TNdfQxJ24e322ICt/hKVc1nvnjB5+OdvL66vz/5HdXs1TVj96+CIBdbgTh65+9PBFAsI9EAICASEgBISAQEAICAEhIBAQAkJACAgEhIAQEAICASEgBISAEBAICAEhIAQEAkJACAgBgYAQEAJCQCAgBISAEBACAgEhIASEgEBACAgBISAQEAJCQAgI/vIBzhvYDy5IdcMAAAAASUVORK5CYII=";
 const PWA_ICON_512 =
   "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";
+/* ---------- Datenbank: Tabellen-Anlage nur einmal pro Worker-Instanz ---------- */
+const SP_DDL_DONE = new Set();
+const SP_DDL_RE = /^\s*CREATE\s+(TABLE|INDEX|UNIQUE\s+INDEX)\s+IF\s+NOT\s+EXISTS/i;
+function withDdlCache(db) {
+  if (!db || db.__spCached) return db;
+  return new Proxy(db, {
+    get(target, key) {
+      if (key === "__spCached") return true;
+      if (key === "prepare")
+        return (sql) => {
+          const stmt = target.prepare(sql);
+          if (!SP_DDL_RE.test(sql)) return stmt;
+          return new Proxy(stmt, {
+            get(st, k) {
+              if (k === "run")
+                return async () => {
+                  if (SP_DDL_DONE.has(sql)) return { success: true, meta: { changes: 0 }, results: [] };
+                  const res = await st.run();
+                  SP_DDL_DONE.add(sql);
+                  return res;
+                };
+              const v = st[k];
+              return typeof v === "function" ? v.bind(st) : v;
+            },
+          });
+        };
+      const v = target[key];
+      return typeof v === "function" ? v.bind(target) : v;
+    },
+  });
+}
+
+/* ---------- Schutz gegen Passwort-Raten ---------- */
+const LOGIN_WINDOW = 15 * 60 * 1000;
+const LOGIN_LIMITS = { name: 5, ip: 30 };
+async function ensureAuthTables(env) {
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS login_attempts(key TEXT PRIMARY KEY,count INTEGER NOT NULL,first_at INTEGER NOT NULL,locked_until INTEGER NOT NULL DEFAULT 0)",
+  ).run();
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS password_resets(user_id INTEGER PRIMARY KEY,code_hash TEXT NOT NULL,expires_at INTEGER NOT NULL,created_by INTEGER NOT NULL,created_at INTEGER NOT NULL)",
+  ).run();
+}
+function attemptKeys(req, name) {
+  const ip = req.headers.get("cf-connecting-ip") || "local";
+  return [
+    [
+      "name:" +
+        String(name || "")
+          .trim()
+          .toLowerCase(),
+      LOGIN_LIMITS.name,
+    ],
+    ["ip:" + ip, LOGIN_LIMITS.ip],
+  ];
+}
+// Liefert die Wartezeit in Minuten, falls gesperrt, sonst 0
+async function loginBlocked(env, req, name) {
+  await ensureAuthTables(env);
+  const now = Date.now();
+  for (const [key] of attemptKeys(req, name)) {
+    const row = await env.DB.prepare("SELECT locked_until FROM login_attempts WHERE key=?").bind(key).first();
+    if (row && row.locked_until > now) return Math.ceil((row.locked_until - now) / 60000);
+  }
+  return 0;
+}
+async function loginFailed(env, req, name) {
+  const now = Date.now();
+  for (const [key, limit] of attemptKeys(req, name)) {
+    const row = await env.DB.prepare("SELECT count,first_at FROM login_attempts WHERE key=?").bind(key).first();
+    let count = 1,
+      first = now;
+    if (row && now - row.first_at < LOGIN_WINDOW) {
+      count = row.count + 1;
+      first = row.first_at;
+    }
+    const locked = count >= limit ? now + LOGIN_WINDOW : 0;
+    await env.DB.prepare(
+      "INSERT INTO login_attempts(key,count,first_at,locked_until) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET count=excluded.count,first_at=excluded.first_at,locked_until=excluded.locked_until",
+    )
+      .bind(key, locked ? 0 : count, locked ? now : first, locked)
+      .run();
+  }
+}
+async function loginSucceeded(env, req, name) {
+  await env.DB.prepare("DELETE FROM login_attempts WHERE key=?").bind(attemptKeys(req, name)[0][0]).run();
+}
+const blockedResponse = (min) =>
+  J(
+    {
+      error:
+        "Zu viele Fehlversuche. Bitte warte " +
+        min +
+        " Minute" +
+        (min === 1 ? "" : "n") +
+        " und versuche es dann erneut.",
+    },
+    429,
+  );
+async function setPassword(env, uid, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  await env.DB.prepare("UPDATE users SET salt=?,hash=? WHERE id=?")
+    .bind(hex(salt), await pbkdf(pw, salt), uid)
+    .run();
+}
+// Rücksetz-Code: 8 Zeichen ohne verwechselbare Zeichen (0/O, 1/I/L)
+function newResetCode() {
+  const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789",
+    b = crypto.getRandomValues(new Uint8Array(8));
+  const c = [...b].map((x) => abc[x % abc.length]).join("");
+  return c.slice(0, 4) + "-" + c.slice(4);
+}
+const normCode = (c) =>
+  String(c || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+
 async function schoolPilotFetch(req, env) {
+  env = Object.create(env, { DB: { value: withDdlCache(env.DB) } });
   const u = new URL(req.url),
     p = u.pathname;
   if (req.method === "GET" && p === "/manifest.webmanifest")
@@ -212,18 +330,51 @@ async function schoolPilotFetch(req, env) {
     if (r === "migration/verify" && m === "POST") {
       const n = String(body.name || "").trim(),
         pw = String(body.pw || "");
+      const waitMin = await loginBlocked(env, req, n);
+      if (waitMin) return blockedResponse(waitMin);
       const x = await env.DB.prepare("SELECT id,name,salt,hash FROM users WHERE name=?").bind(n).first();
       const h = await pbkdf(pw, x ? unhex(x.salt) : new Uint8Array(16));
-      if (!x || !eq(h, x.hash)) return J({ error: "Name oder Passwort stimmt nicht." }, 401);
+      if (!x || !eq(h, x.hash)) {
+        await loginFailed(env, req, n);
+        return J({ error: "Name oder Passwort stimmt nicht." }, 401);
+      }
       return J({ ok: true, user_id: x.id, username: x.name });
     }
     if (r === "login") {
-      const x = await env.DB.prepare("SELECT id,salt,hash FROM users WHERE name=?")
-        .bind(String(body.name || "").trim())
-        .first();
+      const name = String(body.name || "").trim();
+      const wait = await loginBlocked(env, req, name);
+      if (wait) return blockedResponse(wait);
+      const x = await env.DB.prepare("SELECT id,salt,hash FROM users WHERE name=?").bind(name).first();
       const h = await pbkdf(String(body.pw || ""), x ? unhex(x.salt) : new Uint8Array(16));
-      if (!x || !eq(h, x.hash)) return J({ error: "Name oder Passwort stimmt nicht." }, 401);
+      if (!x || !eq(h, x.hash)) {
+        await loginFailed(env, req, name);
+        return J({ error: "Name oder Passwort stimmt nicht." }, 401);
+      }
+      await loginSucceeded(env, req, name);
       return await newSession(env, x.id);
+    }
+    if (r === "password-reset" && m === "POST") {
+      const name = String(body.name || "").trim(),
+        code = normCode(body.code),
+        pw = String(body.pw || "");
+      if (pw.length < 8) return J({ error: "Das neue Passwort braucht mindestens 8 Zeichen." }, 400);
+      const wait = await loginBlocked(env, req, name);
+      if (wait) return blockedResponse(wait);
+      const row = await env.DB.prepare(
+        "SELECT u.id AS id,p.code_hash AS code_hash,p.expires_at AS expires_at FROM users u JOIN password_resets p ON p.user_id=u.id WHERE u.name=?",
+      )
+        .bind(name)
+        .first();
+      const ok = row && row.expires_at > Date.now() && code.length === 8 && eq(await sha(code), row.code_hash);
+      if (!ok) {
+        await loginFailed(env, req, name);
+        return J({ error: "Name oder Rücksetz-Code stimmt nicht oder der Code ist abgelaufen." }, 400);
+      }
+      await setPassword(env, row.id, pw);
+      await env.DB.prepare("DELETE FROM password_resets WHERE user_id=?").bind(row.id).run();
+      await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(row.id).run();
+      await loginSucceeded(env, req, name);
+      return await newSession(env, row.id);
     }
     if (r === "logout") {
       const t = tok(req);
@@ -249,6 +400,7 @@ async function schoolPilotFetch(req, env) {
           ).bind(uid, uid),
         );
       add("sessions", "DELETE FROM sessions WHERE user_id=?", uid);
+      add("password_resets", "DELETE FROM password_resets WHERE user_id=?", uid);
       add("friendships", "DELETE FROM friendships WHERE a=? OR b=?", uid, uid);
       add("tasks", "DELETE FROM tasks WHERE user_id=?", uid);
       add("plans", "DELETE FROM plans WHERE user_id=?", uid);
@@ -327,6 +479,45 @@ async function schoolPilotFetch(req, env) {
       return J({ ok: true, name: target.name });
     }
     if (r === "me") return J({ name: me.name });
+    if (r === "account/password" && m === "POST") {
+      const oldPw = String(body.old || ""),
+        newPw = String(body.pw || "");
+      if (newPw.length < 8) return J({ error: "Das neue Passwort braucht mindestens 8 Zeichen." }, 400);
+      if (newPw === oldPw) return J({ error: "Das neue Passwort muss sich vom alten unterscheiden." }, 400);
+      const wait = await loginBlocked(env, req, me.name);
+      if (wait) return blockedResponse(wait);
+      const x = await env.DB.prepare("SELECT salt,hash FROM users WHERE id=?").bind(me.id).first();
+      if (!x || !eq(await pbkdf(oldPw, unhex(x.salt)), x.hash)) {
+        await loginFailed(env, req, me.name);
+        return J({ error: "Das aktuelle Passwort stimmt nicht." }, 400);
+      }
+      await setPassword(env, me.id, newPw);
+      // Alle anderen Geräte abmelden, dieses bleibt angemeldet
+      await env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token<>?")
+        .bind(me.id, await sha(tok(req)))
+        .run();
+      return J({ ok: true });
+    }
+    if (/^admin\/users\/\d+\/reset-code$/.test(r) && m === "POST") {
+      await env.DB.prepare(
+        "CREATE TABLE IF NOT EXISTS schoolpilot_admins(user_id INTEGER PRIMARY KEY,created_at INTEGER NOT NULL)",
+      ).run();
+      const actor = await env.DB.prepare("SELECT 1 AS ok FROM schoolpilot_admins WHERE user_id=?").bind(me.id).first();
+      if (!actor) return J({ error: "Keine Berechtigung." }, 403);
+      const targetId = Number(r.split("/")[2]);
+      const target = await env.DB.prepare("SELECT id,name FROM users WHERE id=?").bind(targetId).first();
+      if (!target) return J({ error: "Benutzer nicht gefunden." }, 404);
+      await ensureAuthTables(env);
+      const code = newResetCode(),
+        now = Date.now(),
+        expires = now + 24 * 3600 * 1000;
+      await env.DB.prepare(
+        "INSERT INTO password_resets(user_id,code_hash,expires_at,created_by,created_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET code_hash=excluded.code_hash,expires_at=excluded.expires_at,created_by=excluded.created_by,created_at=excluded.created_at",
+      )
+        .bind(target.id, await sha(normCode(code)), expires, me.id, now)
+        .run();
+      return J({ ok: true, name: target.name, code, expires_at: expires });
+    }
     if (r === "learning-ai" || r === "image-generate") {
       await env.DB.prepare(
         "CREATE TABLE IF NOT EXISTS account_ai_access(user_id INTEGER PRIMARY KEY,approved INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,approved_at INTEGER)",

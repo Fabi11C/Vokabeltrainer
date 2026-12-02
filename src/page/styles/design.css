@@ -1563,3 +1563,74 @@ dialog.focus-dialog {
     transition: none !important;
   }
 }
+
+/* ---------- Konto: Passwort vergessen / ändern ---------- */
+.link-btn {
+  display: block;
+  margin: 12px auto 0;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.link-btn:hover {
+  text-decoration: underline;
+}
+#auth .reset-form {
+  display: grid;
+  gap: 12px;
+}
+#auth .reset-form h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+#auth .reset-form .sum {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+#auth .reset-form label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+#auth .reset-form input {
+  width: 100%;
+}
+#auth .reset-form .btn {
+  width: 100%;
+}
+.pw-change {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 10px;
+  max-width: 420px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.pw-change h3,
+.pw-change .sum {
+  margin: 0;
+}
+.pw-change .btn {
+  justify-self: start;
+}
+.reset-code-box {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  font-size: 14px;
+}
+.reset-code-box strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}

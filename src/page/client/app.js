@@ -497,8 +497,31 @@ async function adminLoadUsers() {
           del.disabled = false;
         }
       };
+      const reset = el("button", "btn ghost", "Rücksetz-Code");
+      reset.type = "button";
+      reset.title = "Einmaligen Code erzeugen, mit dem " + u.name + " ein neues Passwort festlegen kann";
+      reset.onclick = async () => {
+        if (!confirm("Rücksetz-Code für " + u.name + " erzeugen? Ein älterer Code wird dadurch ungültig.")) return;
+        reset.disabled = true;
+        try {
+          const d = await api("admin/users/" + u.id + "/reset-code", "POST", {});
+          const until = new Date(d.expires_at).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
+          const box = el("p", "reset-code-box");
+          box.append(
+            el("span", "", "Code für " + d.name + ": "),
+            el("strong", "", d.code),
+            el("span", "", " · gültig bis " + until + ". Gib ihn nur persönlich weiter."),
+          );
+          card.querySelector(".reset-code-box")?.remove();
+          info.append(box);
+        } catch (e) {
+          alert(e.message);
+        } finally {
+          reset.disabled = false;
+        }
+      };
       info.append(name, meta);
-      actions.append(b, del);
+      actions.append(b, reset, del);
       card.append(info, actions);
       root.append(card);
     });
