@@ -1,0 +1,21 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Gebaute Dateien aktuell?
+        run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - name: Browser-Tests
+        run: npm test
