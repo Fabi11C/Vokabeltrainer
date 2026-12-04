@@ -269,12 +269,49 @@ async function schoolPilotFetch(req, env) {
   }
   if (!p.startsWith("/api/"))
     return new Response(HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
-  if (req.method !== "GET" && req.headers.get("origin") !== u.origin) return J({ error: "Nicht erlaubt." }, 403);
+  if (req.method !== "GET" && p !== "/api/sso/exchange" && req.headers.get("origin") !== u.origin) return J({ error: "Nicht erlaubt." }, 403);
   if (Number(req.headers.get("content-length") || 0) > 1500000) return J({ error: "Die Datei ist zu groß." }, 413);
   const body = req.method === "GET" || req.method === "DELETE" ? {} : await req.json().catch(() => ({}));
   const r = p.slice(5),
     m = req.method;
   try {
+    if (r === "sso/authorize" && m === "GET") {
+      const state = u.searchParams.get("state") || "";
+      const redirectUri = u.searchParams.get("redirect_uri") || "";
+      if (!/^[a-f0-9]{48}$/.test(state) || redirectUri !== "https://games.fcerny.dev/api/sso/callback")
+        return J({ error: "Ungültige SSO-Anfrage." }, 400);
+      const me = await who(req, env);
+      if (!me) return new Response("Bitte zuerst bei SchulPilot anmelden und danach erneut auf „Mit SchulPilot anmelden“ klicken.", {
+        status: 401, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+      });
+      if (!env.SSO_SECRET) return J({ error: "SSO ist auf SchulPilot noch nicht konfiguriert." }, 503);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS games_sso_codes(code_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL,state TEXT NOT NULL,expires_at INTEGER NOT NULL,used_at INTEGER)").run();
+      const raw = Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2, "0")).join("");
+      await env.DB.prepare("INSERT INTO games_sso_codes(code_hash,user_id,state,expires_at,used_at) VALUES(?,?,?,?,NULL)")
+        .bind(await sha(raw), String(me.id), state, Date.now() + 120000).run();
+      const dest = new URL(redirectUri);
+      dest.searchParams.set("code", raw);
+      dest.searchParams.set("state", state);
+      return new Response(null, { status: 302, headers: { location: dest.toString(), "cache-control": "no-store" } });
+    }
+    if (r === "sso/exchange" && m === "POST") {
+      if (!env.SSO_SECRET || req.headers.get("x-sso-secret") !== env.SSO_SECRET)
+        return J({ error: "Nicht erlaubt." }, 403);
+      const code = String(body.code || ""), state = String(body.state || "");
+      if (!/^[a-f0-9]{64}$/.test(code) || !/^[a-f0-9]{48}$/.test(state))
+        return J({ error: "Ungültiger SSO-Code." }, 400);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS games_sso_codes(code_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL,state TEXT NOT NULL,expires_at INTEGER NOT NULL,used_at INTEGER)").run();
+      const now = Date.now(), hash = await sha(code);
+      const row = await env.DB.prepare("SELECT user_id,state FROM games_sso_codes WHERE code_hash=? AND used_at IS NULL AND expires_at>?")
+        .bind(hash, now).first();
+      if (!row || row.state !== state) return J({ error: "Der SSO-Code ist ungültig oder abgelaufen." }, 401);
+      const used = await env.DB.prepare("UPDATE games_sso_codes SET used_at=? WHERE code_hash=? AND state=? AND used_at IS NULL AND expires_at>?")
+        .bind(now, hash, state, now).run();
+      if (!used || !used.meta || used.meta.changes !== 1) return J({ error: "Der SSO-Code wurde bereits verwendet." }, 401);
+      const user = await env.DB.prepare("SELECT id,name FROM users WHERE id=?").bind(row.user_id).first();
+      if (!user) return J({ error: "SchulPilot-Konto nicht gefunden." }, 404);
+      return J({ id: String(user.id), name: String(user.name) });
+    }
     if (r === "approve-account" && m === "POST") {
       const token = String(body.token || "");
       if (!/^[0-9a-f]{64}$/.test(token)) return J({ error: "Der Freigabelink ist ungültig." }, 400);
